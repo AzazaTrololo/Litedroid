@@ -1,0 +1,46 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0"
+repository = "https://github.com/AzazaTrololo/Litedroid"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio", "ws"] }
+clap = { version = "4.6", features = ["derive"] }
+crc32fast = "1.5"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+getrandom = "0.4"
+png = "0.18"
+ring = "0.17"
+roxmltree = "0.21"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+smoltcp = { version = "0.14", default-features = false, features = ["std", "async", "medium-ethernet", "proto-ipv4", "socket-tcp"] }
+thiserror = "2"
+tokio = { version = "1", features = ["rt", "time"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+toml = "1"
+tonic = { version = "0.14", default-features = false, features = ["channel", "codegen"] }
+tonic-prost = "0.14"
+prost = "0.14"
+tao = { version = "0.38", default-features = false, features = ["rwh_06"] }
+webpki-roots = "1"
+windows-sys = "0.61"
+wry = { version = "0.58", default-features = false }
+litedroid-profiles = { path = "crates/litedroid-profiles" }
+litedroid-net = { path = "crates/litedroid-net" }
+litedroid-images = { path = "crates/litedroid-images" }
+litedroid-engine = { path = "crates/litedroid-engine" }
+litedroid-core = { path = "crates/litedroid-core" }
+litedroid-api = { path = "crates/litedroid-api" }
+litedroid-ui = { path = "crates/litedroid-ui" }

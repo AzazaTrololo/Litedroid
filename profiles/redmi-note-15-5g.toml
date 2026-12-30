@@ -1,0 +1,81 @@
+[device]
+id = "redmi-note-15-5g"
+manufacturer = "Xiaomi"
+brand = "Redmi"
+model = "25098RA98G"
+name = "kunzite_global"
+device = "kunzite"
+board = "parrot"
+soc_manufacturer = "QTI"
+soc_model = "SM6475"
+android = [15, 16, 17]
+source = "Stock firmware dump of kunzite_global (Android 16), Google Play device list, see docs/profiles.md"
+
+[screen]
+width = 1080
+height = 2392
+density = 450
+dpi = 388
+refresh_hz = 120
+cutout = "M 0,0 H -34.5 V 128 H 34.5 V 0 H 0 Z"
+corner_radius = 104
+
+[hardware]
+ram_mb = 6144
+storage_gb = 256
+
+# What the driver tells apps, see docs/profiles.md.
+[gpu]
+vendor = "Qualcomm"
+renderer = "Adreno (TM) 710"
+
+[battery]
+capacity_mah = 5520
+
+# As real phones list them: deviceinfo.app/devices/redmi/note-15. Those of the
+# accelerometer and the gyroscope are put together from the chip of a 25098RA98G
+# and the words of another Xiaomi. This model has no barometer.
+[[sensors]]
+type = "accelerometer"
+name = "lsm6dsv Accelerometer Non-wakeup"
+vendor = "STMicro"
+
+[[sensors]]
+type = "accelerometer-uncalibrated"
+name = "lsm6dsv Accelerometer-Uncalibrated Non-wakeup"
+vendor = "STMicro"
+
+[[sensors]]
+type = "gyroscope"
+name = "lsm6dsv Gyroscope Non-wakeup"
+vendor = "STMicro"
+
+[[sensors]]
+type = "gyroscope-uncalibrated"
+name = "lsm6dsv Gyroscope-Uncalibrated Non-wakeup"
+vendor = "STMicro"
+
+[[sensors]]
+type = "magnetometer"
+name = "qmc630x Magnetometer Non-wakeup"
+vendor = "QST"
+
+[[sensors]]
+type = "magnetometer-uncalibrated"
+name = "qmc630x Magnetometer-Uncalibrated Non-wakeup"
+vendor = "QST"
+
+[[sensors]]
+type = "orientation"
+name = "Orientation Sensor"
+vendor = "xiaomi"
+
+[[sensors]]
+type = "proximity"
+name = "Proximity Sensor"
+vendor = "xiaomi Inc."
+
+[[sensors]]
+type = "light"
+name = "sip1328 ambient Ambient Light Sensor Non-wakeup"
+vendor = "SI"

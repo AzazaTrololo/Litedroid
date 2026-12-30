@@ -1,0 +1,17 @@
+Litedroid
+Copyright 2026 AzazaTrololo
+
+This product includes files from the Android Open Source Project,
+licensed under the Apache License 2.0 and changed for Litedroid:
+
+  crates/litedroid-engine/dress/audio.xml
+  crates/litedroid-engine/dress/litedroid.kl
+  crates/litedroid-engine/dress/litedroid.kcm
+
+The gRPC messages in crates/litedroid-engine/src/control.rs follow
+emulator_controller.proto of the Android Emulator (Apache License 2.0).
+
+Not included, downloaded only when the user asks for it:
+
+  tap-windows6 by OpenVPN, GPL-2.0, https://github.com/OpenVPN/tap-windows6
+  Android Emulator by Google, under the Android SDK licence terms

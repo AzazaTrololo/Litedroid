@@ -1,0 +1,3653 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>litedroid</title>
+<link rel="icon" href="data:,">
+<style>
+/*
+ * Dark on purpose, whatever Windows prefers: the bright things here are the
+ * screens of the phones. Green, amber and red mean only the state of a phone,
+ * blue only what can be pressed or is chosen.
+ */
+:root {
+  color-scheme: dark;
+  --side: 236px;
+  --rail: #0b0d11;
+  --page: #101318;
+  --surface: #171b22;
+  --raised: #20252e;
+  --hover: #2a313c;
+  --chosen: #19233b;
+  --glass: linear-gradient(155deg, #1d222b, #0a0c10 62%);
+  --line: #262c36;
+  --edge: #5f6a7b;
+  --text: #e9ecf1;
+  --muted: #9da7b6;
+  --accent: #8fb0ff;
+  --main: #3c67d9;
+  --good: #57d093;
+  --wait: #e9bb5c;
+  --bad: #ff9187;
+  --bad-back: #331d1f;
+  --wait-back: #2f2818;
+}
+*, ::before, ::after { box-sizing: border-box; }
+* { scrollbar-width: thin; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  height: 100vh;
+  min-width: 860px;
+  min-height: 560px;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / var(--side) minmax(0, 1fr);
+  background: var(--page);
+  color: var(--text);
+  font: 13px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  scrollbar-color: #3a424f transparent;
+}
+h1, h2, h3, p, ul, ol, dl, dd, pre, fieldset { margin: 0; padding: 0; }
+fieldset { min-width: 0; border: 0; }
+ul { list-style: none; }
+h1 { font-size: 20px; font-weight: 600; line-height: 1.3; }
+h2, h3, legend { font-size: 13px; font-weight: 600; }
+h1:focus { outline: 0; }
+.muted { color: var(--muted); }
+.cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Controls */
+button, input, select, textarea { font: inherit; color: inherit; }
+button {
+  min-height: 32px;
+  padding: 4px 13px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--raised);
+  white-space: nowrap;
+  cursor: pointer;
+}
+button:hover:enabled { background: var(--hover); }
+button:disabled { opacity: .42; cursor: default; }
+button.main { background: var(--main); color: #fff; font-weight: 600; }
+button.main:hover:enabled { background: color-mix(in srgb, var(--main) 88%, #fff); }
+button.danger { color: var(--bad); }
+button.plain { background: none; }
+button.plain:hover:enabled { background: var(--raised); }
+button.square, button.more { width: 32px; padding: 0; display: inline-grid; place-items: center; }
+button:has(> .icon + span) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+input:not([type]), input[type=number], input[type=tel], input[type=search], select, textarea {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 3px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--page);
+}
+select {
+  appearance: none;
+  padding-right: 28px;
+  background: var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239da7b6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right 8px center / 16px no-repeat;
+  text-overflow: ellipsis;
+}
+option { background: var(--surface); }
+textarea { height: auto; padding: 5px 10px; resize: vertical; white-space: pre; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+input:disabled, select:disabled { opacity: .5; }
+input[type=range] { width: 100%; margin: 0; accent-color: var(--accent); }
+input[type=checkbox] {
+  appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  background: var(--page) center / 14px no-repeat;
+  cursor: pointer;
+}
+input[type=checkbox]:not(.switch):is(:checked, :indeterminate) { border-color: var(--main); background-color: var(--main); }
+input[type=checkbox]:not(.switch):checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 7.5 2.7 2.7L11 4.5'/%3E%3C/svg%3E"); }
+input[type=checkbox]:not(.switch):indeterminate { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3.5 7h7'/%3E%3C/svg%3E"); }
+input[type=checkbox]:disabled { cursor: default; }
+/* On and off right away, unlike a box to tick in a form. */
+input[type=checkbox].switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: translate .12s;
+}
+.switch:checked { border-color: var(--main) !important; background: var(--main) !important; }
+.switch:checked::before { translate: 16px; background: #fff; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.check { display: flex; align-items: center; gap: 9px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.split { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tag { margin-left: 8px; padding: 1px 8px; border-radius: 9px; background: var(--chosen); color: var(--accent); font-size: 12px; }
+.count { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* A dot and words. The shapes differ too, not only the colours. */
+.state { color: var(--muted); }
+.state::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.state[data-tone=good]::before { background: var(--good); border-color: var(--good); }
+.state[data-tone=wait]::before { border-color: var(--wait); background: linear-gradient(90deg, var(--wait) 50%, transparent 50%); animation: turn 1.6s linear infinite; }
+.state[data-tone=bad]::before { background: var(--bad); border-color: var(--bad); border-radius: 2px; rotate: 45deg; scale: .74; }
+@keyframes turn { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; transition: none !important; } }
+
+#problem {
+  grid-column: 1 / -1;
+  padding: 8px 16px;
+  background: var(--bad-back);
+  color: var(--bad);
+  font-weight: 600;
+}
+
+/* The side: where to go, all phones, what the computer still has */
+#side {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px 12px 14px;
+  background: var(--rail);
+}
+#brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 16px; font-size: 16px; font-weight: 600; }
+#brand svg { width: 22px; height: 22px; }
+#new { flex: none; margin-bottom: 14px; min-height: 36px; }
+#side > button:not(#new), .phone {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  margin-bottom: 2px;
+  padding: 4px 10px;
+  background: none;
+  text-align: left;
+}
+#side > button:not(#new) span:first-of-type { flex: 1; }
+#side > button:not(#new) { color: var(--muted); }
+#side > button:not(#new):hover, .phone:hover { background: var(--surface) !important; }
+#side > button[aria-current=page], .phone[aria-current=page] { background: var(--raised) !important; color: var(--text) !important; }
+#journal-badge { padding: 0 7px; border-radius: 9px; background: var(--bad-back); color: var(--bad); font-size: 12px; font-weight: 600; }
+#side h2 { padding: 16px 10px 6px; color: var(--muted); font-size: 12px; font-weight: 400; }
+#list { flex: 1; min-height: 60px; overflow-y: auto; margin: 0 -12px; padding: 2px 12px; }
+.phone { min-height: 30px; }
+.phone .name { flex: 1; }
+.phone .state { order: -1; flex: none; width: 10px; height: 19px; overflow: hidden; white-space: nowrap; }
+
+#resources { display: grid; gap: 6px; padding: 14px 10px 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+#resources meter { width: 100%; height: 4px; border-radius: 2px; background: var(--raised); }
+meter::-webkit-meter-inner-element { display: block; }
+meter::-webkit-meter-bar { height: 4px; border: 0; border-radius: 2px; background: var(--raised); }
+meter::-webkit-meter-optimum-value { border-radius: 2px; background: #6d7a8f; }
+meter::-webkit-meter-suboptimum-value { border-radius: 2px; background: var(--wait); }
+#resources .low { color: var(--wait); }
+#adapters { display: grid; gap: 6px; }
+.wrong { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--bad); font-size: 12px; }
+.wrong button { position: relative; z-index: 1; min-height: 0; height: 24px; padding: 0 8px; border-radius: 6px; color: var(--text); font-size: 12px; }
+
+/* Pages */
+.page { grid-row: 2; grid-column: 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.page > header { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 20px 24px 14px; }
+.page > header p { max-width: 640px; margin-top: 2px; }
+.page > header .buttons { flex: none; flex-wrap: nowrap; }
+
+/* All phones */
+#tools { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 24px 14px; }
+#tools > .check { height: 32px; margin-left: 14px; }
+#filters, #group { display: flex; align-items: center; gap: 6px; }
+#filters button { padding: 4px 11px; background: none; color: var(--muted); }
+#filters button:hover { background: var(--surface); }
+#filters button[aria-pressed=true] { background: var(--raised); color: var(--text); }
+#filters .count { margin-left: 5px; }
+#chosen-count:not(:empty) { min-width: 92px; }
+#search { width: clamp(150px, 22vw, 260px); margin-left: auto; padding-left: 34px; }
+#tools > .icon { margin: 0 -34px 0 auto; color: var(--muted); pointer-events: none; z-index: 1; }
+#tools > .icon + #search { margin-left: 0; }
+#views { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--surface); }
+@media (width < 1100px) { #group button:not(.square) { padding-inline: 8px; } }
+#views button { width: 32px; min-height: 28px; border-radius: 7px; background: none; color: var(--muted); }
+#views button[aria-pressed=true] { background: var(--hover); color: var(--text); }
+
+#empty { display: grid; justify-items: center; gap: 14px; padding: 12vh 24px; color: var(--muted); text-align: center; }
+#empty p { max-width: 380px; }
+#cards { flex: 1; overflow-y: auto; scrollbar-gutter: stable; padding: 2px 12px 24px 24px; }
+.card { position: relative; background: var(--surface); }
+.card:hover { background: color-mix(in srgb, var(--surface) 70%, var(--raised)); }
+.card.chosen { background: var(--chosen); }
+.frame {
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid #323a47;
+  background: var(--glass);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+.frame img { width: 100%; height: 100%; object-fit: cover; }
+.open {
+  max-width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none !important;
+  font-weight: 600;
+  text-align: left;
+}
+/* The whole card opens the phone, the other controls lie above. */
+.open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.open:focus-visible { outline: 0; }
+.card:has(.open:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card .state { overflow-wrap: anywhere; }
+.card .load { white-space: pre-line; font-variant-numeric: tabular-nums; }
+.card .pick { z-index: 1; display: grid; place-items: center; cursor: pointer; }
+.card .buttons { position: relative; z-index: 1; flex-wrap: nowrap; justify-content: flex-end; pointer-events: none; }
+.card .buttons button { pointer-events: auto; background: var(--raised); }
+.card .buttons button:hover:enabled { background: var(--hover); }
+.card.chosen .buttons button { background: color-mix(in srgb, var(--raised) 70%, var(--main)); }
+
+#cards.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); align-content: start; gap: 12px; }
+.tiles .card { display: flex; gap: 16px; padding: 14px; border-radius: 14px; }
+.tiles .frame { width: 88px; height: 194px; border-radius: 14px; }
+.tiles .facts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.tiles .who { padding-right: 24px; }
+.tiles .pick { position: absolute; top: 4px; right: 4px; width: 38px; height: 38px; }
+.tiles .load { font-size: 12px; line-height: 1.5; }
+.tiles .buttons { margin-top: auto; }
+
+#columns, .table .card {
+  display: grid;
+  grid-template-columns: 34px 32px minmax(104px, 1.5fr) minmax(100px, 1.2fr) minmax(78px, 1fr) minmax(84px, .8fr) 138px;
+  align-items: center;
+  gap: 0 13px;
+}
+#columns { flex: none; overflow: hidden; scrollbar-gutter: stable; padding: 0 26px 6px 24px; color: var(--muted); font-size: 12px; }
+#columns span:first-child { grid-column: 3; }
+.table .card { padding: 7px 14px 7px 0; margin-bottom: 4px; border-radius: 10px; }
+.table .facts { display: contents; }
+.table .frame { grid-column: 2; grid-row: 1; width: 32px; height: 70px; border-radius: 6px; font-size: 0; }
+.table .who { min-width: 0; }
+.table .pick { grid-column: 1; grid-row: 1; width: 46px; height: 70px; }
+.table .load { font-size: 12px; line-height: 1.5; }
+
+/* One phone */
+#phone { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto clamp(310px, 28vw, 368px); }
+#head { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 16px 24px 14px; }
+#head > div { flex: 1; min-width: 0; }
+#head > div > div { display: flex; align-items: center; gap: 12px; }
+#status { flex: 0 1 auto; padding: 2px 11px 2px 10px; border-radius: 12px; background: var(--raised); }
+#status[data-tone=good] { background: #16301f; color: var(--good); }
+#status[data-tone=wait] { background: var(--wait-back); color: var(--wait); }
+#status[data-tone=bad] { background: var(--bad-back); color: var(--bad); }
+#title { flex: 0 1 auto; }
+#stage { position: relative; min-width: 0; min-height: 0; margin: 10px 24px 30px; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
+#stage > * { grid-area: 1 / 1; }
+#screen, #glass { border-radius: 24px; box-shadow: 0 0 0 7px #050608, 0 0 0 9px #3a4351, 0 26px 60px 6px rgb(0 0 0 / .5); }
+#screen {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: #000;
+  touch-action: none;
+  user-select: none;
+}
+#screen:focus { outline: 2px solid var(--accent); outline-offset: 9px; }
+#glass { height: 100%; max-width: 100%; aspect-ratio: 9 / 20; background: var(--glass); }
+.stale { opacity: .4; }
+/* Where the screen of a phone that is off would be */
+#launch { width: min(372px, 100%); max-height: 100%; overflow-y: auto; border-radius: 18px; background: var(--surface); }
+#launch-word { padding: 16px 20px 0; }
+#launch .block { gap: 14px; padding: 16px 20px 20px; }
+#launch h2 { font-size: 17px; }
+#launch #proxy-go { flex: 1 1 100%; min-height: 40px; }
+.choice { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 10px; background: var(--page); }
+.choice label { position: relative; padding: 6px 4px; border-radius: 8px; color: var(--muted); text-align: center; cursor: pointer; }
+.choice label:hover { color: var(--text); }
+.choice label:has(:checked) { background: var(--chosen); color: var(--text); font-weight: 600; }
+.choice label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+#proxy-parts { display: grid; gap: inherit; }
+#note { position: relative; max-width: 232px; padding: 10px 14px; color: var(--muted); text-align: center; pointer-events: none; }
+#note.over { max-width: 300px; border-radius: 10px; background: var(--raised); color: var(--text); }
+#stage.drop::after {
+  content: attr(data-drop);
+  position: absolute;
+  inset: -4px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  border: 2px dashed var(--accent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--page) 88%, transparent);
+  font-weight: 600;
+  text-align: center;
+}
+/* At the side: the height is what a phone lacks. */
+#keys { align-self: center; display: grid; gap: 4px; margin-right: 18px; padding: 6px; border-radius: 14px; background: var(--surface); }
+#keys button { width: 36px; min-height: 34px; padding: 0; display: grid; place-items: center; background: none; }
+#keys button:hover:enabled { background: var(--hover); }
+#keys button:nth-child(4), #keys button:nth-child(6) { margin-top: 13px; }
+#keys button:nth-child(4)::before, #keys button:nth-child(6)::before { content: ""; position: absolute; width: 20px; height: 1px; margin-top: -48px; background: var(--line); }
+
+/* Settings of a phone */
+#panel { grid-column: 3; display: flex; flex-direction: column; min-height: 0; margin: 0 16px 16px 0; border-radius: 14px; background: var(--surface); }
+#tabs { flex: none; display: flex; gap: 2px; padding: 8px 8px 0; box-shadow: inset 0 -1px var(--line); }
+#tabs button { flex: 1; min-height: 36px; padding: 4px; border-radius: 8px 8px 0 0; background: none; color: var(--muted); }
+#tabs button:hover { color: var(--text); }
+#tabs button[aria-selected=true] { color: var(--text); font-weight: 600; box-shadow: inset 0 -2px var(--accent); }
+#tabs button:focus-visible { outline-offset: -3px; }
+#panes { flex: 1; overflow-y: auto; }
+#pending { display: flex; align-items: center; gap: 12px; margin: 14px 16px 0; padding: 9px 9px 9px 12px; border-radius: 9px; background: var(--wait-back); }
+#pending p { flex: 1; }
+#offline, .by-proxy { margin: 14px 16px 0; padding: 9px 12px; border-radius: 9px; background: var(--raised); color: var(--muted); }
+.block { display: grid; gap: 10px; padding: 16px; }
+.block:not([hidden]) ~ .block, #proxy-home > .block { border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 10px; }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.toggle b, .row b { font-weight: 600; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair label { display: grid; gap: 4px; align-content: start; color: var(--muted); }
+.pair input, .pair select { color: var(--text); }
+.pair label.check { display: flex; align-self: end; height: 32px; color: inherit; }
+.facts-list { display: grid; gap: 2px; }
+.facts-list > div { display: grid; grid-template-columns: 112px minmax(0, 1fr) 28px; align-items: center; gap: 4px; min-height: 28px; }
+.facts-list dt { color: var(--muted); }
+.facts-list dd { font-variant-numeric: tabular-nums; user-select: text; }
+.facts-list button { width: 28px; min-height: 28px; color: var(--muted); }
+.facts-list .icon { width: 16px; height: 16px; }
+
+/* Menu of a phone */
+#menu {
+  position-anchor: --more; /* the button that opened it, see `offerMenu` */
+  inset: auto;
+  top: anchor(bottom);
+  right: anchor(right);
+  position-try-fallbacks: flip-block;
+  width: 236px;
+  margin: 6px 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: 0 14px 40px rgb(0 0 0 / .5);
+}
+#menu button { display: block; width: 100%; background: none; text-align: left; }
+#menu button:hover:enabled { background: #343c49; }
+#menu hr { margin: 6px 4px; border: 0; border-top: 1px solid #363e4b; }
+#menu p { padding: 6px 12px; }
+
+/* Messages */
+#notices {
+  position: fixed;
+  left: 12px;
+  bottom: 128px; /* above the resources of the computer */
+  z-index: 2;
+  width: calc(var(--side) + 70px);
+  display: grid;
+  gap: 8px;
+}
+.notice {
+  display: flex;
+  align-items: start;
+  gap: 4px;
+  padding: 10px 6px 10px 14px;
+  border: 1px solid #39424f;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: 0 12px 34px rgb(0 0 0 / .5);
+}
+.notice p { flex: 1; max-height: 150px; overflow-y: auto; overflow-wrap: anywhere; }
+.notice.error { border-color: #7c3d3b; background: var(--bad-back); }
+.notice.warning { border-color: #6b5629; background: var(--wait-back); }
+.notice button { min-height: 22px; padding: 0 8px; background: none; font-size: 16px; line-height: 1; }
+
+/* Tables: models and journal */
+.sheet { flex: 0 1 auto; min-height: 0; margin: 0 24px 24px; overflow-y: auto; border-radius: 14px; background: var(--surface); }
+.sheet table { width: 100%; border-collapse: collapse; }
+.sheet th, .sheet td { padding: 10px 14px; text-align: left; vertical-align: top; }
+.sheet th { position: sticky; z-index: 1; top: 0; padding-block: 12px 8px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 400; }
+.sheet tbody tr { border-top: 1px solid var(--line); }
+#past td { font-variant-numeric: tabular-nums; }
+#past td:nth-child(4) { width: 50%; overflow-wrap: anywhere; white-space: pre-line; }
+#past td:nth-child(3)::first-letter { text-transform: uppercase; }
+#past td:first-child, #past td:nth-child(3), #past td:last-child { white-space: nowrap; }
+#past td:first-child, #past td:last-child { color: var(--muted); }
+#past tr.failed td:nth-child(4) { color: var(--bad); }
+.only-failed tr:not(.failed) td { display: none; }
+#no-events { padding: 40px 20px; text-align: center; }
+#shelf td { vertical-align: middle; overflow-wrap: anywhere; }
+#shelf td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#shelf .buttons { flex-wrap: nowrap; justify-content: flex-end; }
+/* What is wrong with a file takes several lines. Below the table, so that no button moves away from the mouse. */
+#models-word { flex: none; max-height: 40%; overflow-y: auto; margin: -8px 24px 24px; padding: 10px 14px; border-radius: 10px; background: var(--raised); white-space: pre-line; }
+#models-word.error { background: var(--bad-back); }
+.error { color: var(--bad); overflow-wrap: anywhere; }
+
+/* API */
+#api-help { overflow-y: auto; }
+#api-help section { display: grid; gap: 10px; max-width: 880px; margin: 0 24px 16px; padding: 16px 18px; border-radius: 14px; background: var(--surface); }
+#api-help section > p { max-width: 680px; }
+.secret { display: grid; grid-template-columns: 70px minmax(0, 1fr) 32px; align-items: center; gap: 4px 10px; }
+.secret code { user-select: all; }
+code, pre { font: 12px/1.55 "Cascadia Mono", Consolas, monospace; }
+pre { padding: 12px 14px; overflow: auto; border-radius: 10px; background: var(--rail); user-select: text; }
+
+/* Windows with a question or a form */
+dialog {
+  width: 460px;
+  max-height: calc(100vh - 40px);
+  padding: 0;
+  border: 1px solid #343c49;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 30px 90px rgb(0 0 0 / .6);
+}
+dialog::backdrop { background: rgb(5 6 9 / .66); }
+dialog form { display: grid; gap: 14px; padding: 22px 24px; }
+dialog h2 { font-size: 17px; overflow-wrap: anywhere; }
+dialog label:not(.check) { display: grid; gap: 4px; align-content: start; }
+dialog .buttons { justify-content: flex-end; }
+#confirm p + p { margin-top: 8px; }
+#confirm-text { overflow-wrap: anywhere; }
+#confirm-go { background: #c23f3a; color: #fff; font-weight: 600; }
+#confirm-go:hover { background: #cf4a45; }
+#confirm-go.harmless { background: var(--main); }
+#confirm-go.harmless:hover { background: color-mix(in srgb, var(--main) 88%, #fff); }
+
+#creator { width: 640px; }
+#creator form { grid-template: auto minmax(0, 1fr) auto / 100%; max-height: calc(100vh - 42px); padding: 0; gap: 0; }
+#creator h2 { padding: 20px 24px 14px; }
+#creator .parts { overflow-y: auto; }
+#creator fieldset { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px 16px; padding: 16px 24px; border-top: 1px solid var(--line); }
+#creator legend { float: left; padding: 0; line-height: 20px; }
+#creator fieldset > div { grid-column: 2; }
+#creator .pair { grid-template-columns: 1.7fr 1fr; }
+#creator .pair.even { grid-template-columns: 1fr 1fr; }
+#creator label { color: var(--muted); }
+#creator label > :is(input, select, textarea) { color: var(--text); }
+#creator label .muted, #creator div > p.muted { font-size: 12px; }
+#creator footer { display: grid; gap: 12px; padding: 14px 24px 18px; border-top: 1px solid var(--line); background: var(--surface); }
+#creator footer .check { color: var(--text); }
+#new-names { overflow-wrap: anywhere; }
+
+#copy-wait, #collected, #devices li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: var(--raised); }
+#copy-wait { background: var(--wait-back); }
+#collected { background: var(--chosen); }
+#copy-wait p, #collected p, #devices p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#collector { width: min(640px, 94vw); }
+#collector ol { display: grid; gap: 7px; padding-left: 20px; }
+#collector li::marker { color: var(--muted); }
+#devices { display: grid; gap: 6px; }
+#devices:empty { display: none; }
+#creator fieldset > div:has(> p[hidden]) { display: none; }
+</style>
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-model" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="9" y="7.5" width="6" height="9" rx="1.2"/></symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5.5l-3 13"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4 4"/></symbol>
+  <symbol id="i-tiles" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></symbol>
+  <symbol id="i-rows" viewBox="0 0 24 24"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-done" viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4.5V15M7.5 11l4.5 4.5 4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7M10.3 10.5v5.5M13.7 10.5v5.5"/></symbol>
+</svg>
+
+<p id="problem" role="alert" hidden></p>
+
+<nav id="side" aria-label="Разделы">
+  <p id="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="1.5" width="14" height="21" rx="3.5" fill="#8fb0ff"/><path d="M5 17.5 19 7v12a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 19z" fill="#3c67d9"/></svg>litedroid</p>
+  <button id="new" class="main" type="button"><svg class="icon"><use href="#i-plus"/></svg><span>Создать телефон</span></button>
+  <button id="everyone" type="button"><svg class="icon"><use href="#i-phone"/></svg><span>Телефоны</span><span id="phones-count" class="count"></span></button>
+  <button id="models-open" type="button"><svg class="icon"><use href="#i-model"/></svg><span>Модели</span></button>
+  <button id="journal-open" type="button"><svg class="icon"><use href="#i-journal"/></svg><span>Журнал</span><span id="journal-badge" hidden></span></button>
+  <button id="api-open" type="button"><svg class="icon"><use href="#i-code"/></svg><span>API</span></button>
+  <h2 id="list-title">Открыть телефон</h2>
+  <ul id="list" aria-labelledby="list-title"></ul>
+  <div id="resources" class="muted" hidden>
+    <div class="split"><span>Память</span><span id="memory"></span></div>
+    <meter id="memory-used" min="0" max="1" aria-label="Занято памяти компьютера"></meter>
+    <span id="capacity"></span>
+    <div class="split"><span>Диск</span><span id="disk"></span></div>
+    <div id="adapters" hidden><span id="adapters-word" role="status"></span> <button id="adapters-add" type="button" title="Windows спросит разрешение. Телефоны с Wi-Fi напрямую на это время нужно остановить.">Добавить адаптеры</button></div>
+    <span id="old-engine" class="low" title="Один раз, 432 МБ. Команда скачает движок Google поновее; Android SDK не изменится.">Со временем телефоны замедляются. Это исправит команда litedroid engine install</span>
+  </div>
+</nav>
+
+<main id="overview" class="page" aria-labelledby="overview-title">
+  <header>
+    <h1 id="overview-title" tabindex="-1">Телефоны</h1>
+  </header>
+  <div id="tools">
+    <label class="check" title="Отметить все показанные"><input id="all" type="checkbox" aria-label="Отметить все показанные"><span id="chosen-count"></span></label>
+    <div id="filters" role="group" aria-label="Какие телефоны показать">
+      <button type="button" data-filter="all">Все<span class="count"></span></button>
+      <button type="button" data-filter="alive">Работают<span class="count"></span></button>
+      <button type="button" data-filter="off">Выключены<span class="count"></span></button>
+      <button type="button" data-filter="trouble">С ошибкой<span class="count"></span></button>
+    </div>
+    <div id="group" role="group" aria-label="Действия с отмеченными телефонами" hidden>
+      <button type="button" data-action="start">Запустить</button>
+      <button type="button" data-action="stop">Остановить</button>
+      <button type="button" data-action="restart">Перезагрузить</button>
+      <button type="button" data-action="install">Установить APK…</button>
+      <button type="button" data-action="delete" class="danger">Удалить…</button>
+      <button id="unpick" type="button" class="plain square" aria-label="Снять отметки" title="Снять отметки"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <svg id="search-icon" class="icon"><use href="#i-search"/></svg>
+    <input id="search" type="search" placeholder="Имя или модель" aria-label="Найти телефон по имени или модели" spellcheck="false">
+    <div id="views" role="group" aria-label="Вид списка">
+      <button id="view-cards" type="button" class="square" aria-label="Плиткой" title="Плиткой"><svg class="icon"><use href="#i-tiles"/></svg></button>
+      <button id="view-table" type="button" class="square" aria-label="Таблицей" title="Таблицей"><svg class="icon"><use href="#i-rows"/></svg></button>
+    </div>
+  </div>
+  <div id="columns" aria-hidden="true"><span>Телефон</span><span>Состояние</span><span>Сеть</span><span>Нагрузка</span></div>
+  <div id="empty"><p id="empty-word"></p><button id="show-all" type="button">Показать все</button></div>
+  <ul id="cards" aria-label="Телефоны"></ul>
+</main>
+
+<main id="phone" class="page" aria-labelledby="title" hidden>
+  <div id="head">
+    <div>
+      <div><h1 id="title" class="cut" tabindex="-1"></h1><p id="status" class="state cut" role="status"></p></div>
+      <p id="about" class="muted cut"></p>
+      <div id="wrong" class="wrong" hidden></div>
+    </div>
+    <button id="reboot" type="button" title="Android загрузится заново. Приложения и файлы останутся, открытое закроется.">Перезагрузить</button>
+    <button id="power" type="button"></button>
+    <button id="more" class="square" type="button" popovertarget="menu" aria-label="Другие действия" title="Другие действия">⋯</button>
+  </div>
+  <div id="stage">
+    <div id="glass"></div>
+    <canvas id="screen" tabindex="0" role="application" aria-label="Экран телефона. Shift+Tab: выйти" hidden></canvas>
+    <p id="note"></p>
+    <div id="launch"><p id="launch-word" class="muted"></p></div>
+  </div>
+  <div id="keys" role="toolbar" aria-label="Кнопки телефона" aria-orientation="vertical" hidden>
+    <button type="button" data-key="GoBack" title="Назад" aria-label="Назад"><svg class="icon" viewBox="0 0 24 24"><path d="M17 5 6 12l11 7z"/></svg></button>
+    <button type="button" data-key="GoHome" title="Домой" aria-label="Домой"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg></button>
+    <button type="button" data-key="AppSwitch" title="Недавние" aria-label="Недавние"><svg class="icon" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="1"/></svg></button>
+    <button type="button" data-key="AudioVolumeUp" title="Громче" aria-label="Громче"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 12h5M18.5 9.5v5"/></svg></button>
+    <button type="button" data-key="AudioVolumeDown" title="Тише" aria-label="Тише"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 12h5"/></svg></button>
+    <button type="button" id="turn" title="Повернуть" aria-label="Повернуть"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="10" width="8" height="11" rx="1.5"/><path d="M14.5 20h4.5a1.5 1.5 0 0 0 1.5-1.5V14M9 6.5h5.5a4 4 0 0 1 4 4M11.5 3.5l-3 3 3 3"/></svg></button>
+    <button type="button" data-key="Power" title="Кнопка питания: погасить или включить экран" aria-label="Кнопка питания"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3.5V12M7.3 6.5a7.2 7.2 0 1 0 9.4 0"/></svg></button>
+    <button type="button" id="shot" title="Снимок экрана" aria-label="Снимок экрана"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></button>
+  </div>
+
+  <aside id="panel" aria-label="О телефоне и его настройки">
+    <div id="tabs" role="tablist">
+      <button id="tab-about" type="button" role="tab" aria-controls="pane-about">Сведения</button>
+      <button id="tab-net" type="button" role="tab" aria-controls="pane-net">Сеть</button>
+      <button id="tab-place" type="button" role="tab" aria-controls="pane-place">Место</button>
+      <button id="tab-system" type="button" role="tab" aria-controls="pane-system">Система</button>
+    </div>
+    <div id="panes">
+      <p id="offline">Телефон выключен. Изменения подействуют при запуске.</p>
+      <div id="pending"><p>Новые настройки сети подействуют после перезагрузки.</p><button id="pending-go" type="button">Перезагрузить</button></div>
+      <div id="pane-about" role="tabpanel" aria-labelledby="tab-about">
+        <section class="block">
+          <h2>Телефон</h2>
+          <dl class="facts-list">
+            <div><dt>Модель</dt><dd id="fact-model" class="cut"></dd></div>
+            <div><dt>Android</dt><dd id="fact-android" class="cut"></dd></div>
+            <div><dt>Экран</dt><dd id="fact-screen" class="cut"></dd></div>
+            <div><dt>Память</dt><dd id="fact-ram" class="cut"></dd></div>
+            <div><dt>Ядра</dt><dd id="fact-cores" class="cut"></dd></div>
+            <div><dt>Номер</dt><dd id="fact-number" class="cut"></dd><button type="button" class="plain square" data-copy="fact-number" data-what="номер телефона"></button></div>
+            <div><dt>Серийный номер</dt><dd id="fact-serial" class="cut"></dd><button type="button" class="plain square" data-copy="fact-serial" data-what="серийный номер"></button></div>
+            <div><dt>Адрес для ADB</dt><dd id="fact-adb" class="cut"></dd><button type="button" class="plain square" data-copy="fact-adb" data-what="адрес для ADB"></button></div>
+          </dl>
+        </section>
+        <section class="block">
+          <h2>Нагрузка на компьютер</h2>
+          <dl class="facts-list">
+            <div><dt>Процессор</dt><dd id="load-cores"></dd></div>
+            <div><dt>Память</dt><dd id="load-ram"></dd></div>
+            <div><dt>Диск</dt><dd id="load-disk"></dd></div>
+          </dl>
+        </section>
+        <section class="block">
+          <h2>Приложения</h2>
+          <input id="apk" type="file" accept=".apk" hidden>
+          <div class="buttons"><button id="apk-pick" type="button">Установить APK…</button></div>
+          <p id="apk-hint" class="muted"></p>
+        </section>
+      </div>
+      <fieldset id="fields">
+        <div id="pane-net" role="tabpanel" aria-labelledby="tab-net">
+          <form id="network" class="block">
+            <label class="row"><b>Подключение</b>
+              <select id="network-kind">
+                <option value="" disabled hidden>не задано</option>
+                <option value="wifi">Wi-Fi</option>
+                <option value="5g">5G</option>
+                <option value="lte">LTE</option>
+                <option value="3g">3G</option>
+                <option value="none">Нет сети</option>
+              </select>
+            </label>
+          </form>
+          <div id="proxy-home">
+            <form id="proxy" class="block" autocomplete="off" novalidate>
+              <h2 id="proxy-title"></h2>
+              <p id="proxy-now"></p>
+              <div class="choice" role="radiogroup" aria-labelledby="proxy-title">
+                <label><input id="proxy-off" type="radio" name="proxy-way">Без прокси</label>
+                <label><input id="proxy-on" type="radio" name="proxy-way">Через прокси</label>
+              </div>
+              <div id="proxy-parts">
+                <input id="proxy-address" placeholder="socks5://логин:пароль@хост:порт" spellcheck="false" aria-label="Адрес прокси" aria-describedby="proxy-hint">
+                <label class="toggle">Язык, время и место по прокси<input id="proxy-follow" class="switch" type="checkbox"></label>
+                <label class="toggle">Беречь трафик<input id="proxy-saving" class="switch" type="checkbox" aria-describedby="proxy-saves"></label>
+                <p id="proxy-saves" class="muted"></p>
+                <p id="proxy-hint" class="muted" aria-live="polite"></p>
+              </div>
+              <p id="proxy-word" class="muted">Android загрузится заново, открытые приложения закроются.</p>
+              <div class="buttons"><button id="proxy-go" class="main"></button><button id="proxy-check" type="button">Проверить</button><button class="plain" type="reset" hidden>Отменить</button></div>
+            </form>
+          </div>
+          <form id="direct" class="block">
+            <label class="toggle"><b>Wi-Fi напрямую</b><input id="direct-on" class="switch" type="checkbox"></label>
+            <p id="direct-hint" class="muted"></p>
+          </form>
+        </div>
+        <div id="pane-place" role="tabpanel" aria-labelledby="tab-place">
+          <p id="place-by-proxy" class="by-proxy">Место телефон берёт по прокси. Чтобы задать своё, выключите «Язык, время и место по прокси» там, где выбран прокси.</p>
+          <form id="motion" class="block">
+            <label class="row"><b>Движение</b>
+              <select id="motion-kind">
+                <option value="still">Лежит</option>
+                <option value="hand">В руке</option>
+                <option value="walk">Человек идёт</option>
+              </select>
+            </label>
+          </form>
+          <form id="place" class="block" autocomplete="off" novalidate>
+            <h2>Точка на карте</h2>
+            <div class="pair">
+              <label>Широта<input id="latitude" inputmode="decimal" placeholder="не задана"></label>
+              <label>Долгота<input id="longitude" inputmode="decimal" placeholder="не задана"></label>
+              <label>Скорость, м/с<input id="speed" inputmode="decimal" placeholder="0"></label>
+              <label>Направление, °<input id="bearing" inputmode="decimal" placeholder="0" title="По часовой стрелке от севера"></label>
+            </div>
+            <div class="buttons"><button>Задать место</button><button class="plain" type="reset" hidden>Отменить</button></div>
+          </form>
+          <form id="route" class="block" autocomplete="off" novalidate>
+            <div class="split"><h2>Маршрут</h2><span id="on-route" class="muted"></span></div>
+            <div class="split"><span id="gpx-name" class="muted cut"></span><button id="gpx-pick" type="button">Файл GPX…</button></div>
+            <input id="gpx" type="file" accept=".gpx" hidden>
+            <div class="pair">
+              <label>Скорость, км/ч<input id="pace" inputmode="decimal" value="5"></label>
+              <label class="check"><input id="repeat" type="checkbox">По кругу</label>
+            </div>
+            <div class="buttons"><button>Начать маршрут</button></div>
+          </form>
+        </div>
+        <div id="pane-system" role="tabpanel" aria-labelledby="tab-system">
+          <form id="battery" class="block">
+            <div class="split"><h2>Батарея</h2><output id="level-text" for="level"></output></div>
+            <input id="level" type="range" min="0" max="100" aria-label="Уровень заряда">
+            <label class="toggle">Заряжается<input id="charging" class="switch" type="checkbox"></label>
+            <label class="toggle">Сама садится и заряжается<input id="battery-lives" class="switch" type="checkbox"></label>
+          </form>
+          <form id="locale" class="block" autocomplete="off" novalidate>
+            <h2>Язык и время</h2>
+            <label class="row">Язык<input id="language" list="languages" placeholder="не задан" spellcheck="false"></label>
+            <label class="row">Часовой пояс<input id="timezone" list="timezones" placeholder="не задан" spellcheck="false"></label>
+            <datalist id="languages">
+              <option value="ru-RU">Русский</option>
+              <option value="uk-UA">Украинский</option>
+              <option value="en-US">Английский, США</option>
+              <option value="en-GB">Английский, Великобритания</option>
+              <option value="de-DE">Немецкий</option>
+              <option value="fr-FR">Французский</option>
+              <option value="es-ES">Испанский</option>
+              <option value="pl-PL">Польский</option>
+              <option value="tr-TR">Турецкий</option>
+              <option value="ar-EG">Арабский</option>
+              <option value="zh-CN">Китайский</option>
+              <option value="ja-JP">Японский</option>
+            </datalist>
+            <datalist id="timezones"></datalist>
+            <div class="buttons"><button>Применить</button><button class="plain" type="reset" hidden>Отменить</button></div>
+          </form>
+          <p id="locale-by-proxy" class="by-proxy">Язык и часовой пояс телефон берёт по прокси. Чтобы задать свои, выключите это там, где выбран прокси.</p>
+          <form id="camera" class="block">
+            <h2>Камера</h2>
+            <p id="picture" class="muted"></p>
+            <input id="scene" type="file" accept="image/*,video/*" hidden>
+            <div class="buttons"><button id="scene-pick" type="button">Выбрать файл…</button><button id="room" type="button">Вернуть комнату</button></div>
+          </form>
+          <form id="root" class="block">
+            <label class="toggle"><b>Root для приложений</b><input id="root-on" class="switch" type="checkbox"></label>
+            <p class="muted">Любое приложение сможет получить полные права через su, без вопроса. Выключить можно в любой момент.</p>
+          </form>
+        </div>
+      </fieldset>
+    </div>
+  </aside>
+</main>
+
+<main id="models" class="page" aria-labelledby="models-title" hidden>
+  <header>
+    <div>
+      <h1 id="models-title" tabindex="-1">Модели</h1>
+      <p class="muted">Модель решает, каким телефоном видят себя приложения. Свои модели можно снять с настоящего телефона или загрузить из файла: подойдёт и отчёт приложения Chek VM.</p>
+    </div>
+    <div class="buttons"><button id="model-load" type="button">Загрузить из файла…</button><button id="collect-open" type="button">Снять с телефона…</button></div>
+  </header>
+  <div id="shelf" class="sheet" tabindex="0" role="region" aria-labelledby="models-title">
+    <table>
+      <thead><tr><th>Модель</th><th>Экран</th><th>Android</th><th></th></tr></thead>
+      <tbody id="profiles"></tbody>
+    </table>
+  </div>
+  <p id="models-word" role="status" hidden></p>
+  <input id="model-file" type="file" accept=".toml,.json" hidden>
+</main>
+
+<main id="journal" class="page" aria-labelledby="journal-title" hidden>
+  <header>
+    <div>
+      <h1 id="journal-title" tabindex="-1">Журнал</h1>
+      <p class="muted">Что сделано с телефонами с запуска litedroid, из этого окна и из скриптов. Новое сверху.</p>
+    </div>
+    <label class="check"><input id="failed-only" type="checkbox">Только ошибки</label>
+  </header>
+  <div id="past" class="sheet" tabindex="0" role="region" aria-labelledby="journal-title">
+    <table>
+      <thead><tr><th>Время</th><th>Телефон</th><th>Действие</th><th>Итог</th><th>Длилось</th></tr></thead>
+      <tbody id="events"></tbody>
+    </table>
+    <p id="no-events" class="muted"></p>
+  </div>
+</main>
+
+<main id="api-help" class="page" aria-labelledby="api-title" hidden>
+  <header>
+    <div>
+      <h1 id="api-title" tabindex="-1">API</h1>
+      <p class="muted">Всё, что умеет это окно, можно делать из скриптов. Адрес работает, пока открыто окно или запущен <code>litedroid serve</code>.</p>
+    </div>
+  </header>
+  <section aria-labelledby="access-title">
+    <h2 id="access-title">Доступ</h2>
+    <div class="secret">
+      <span class="muted">Адрес</span><code id="address"></code><button type="button" class="plain square" data-copy="address" data-what="адрес"></button>
+      <span class="muted">Ключ</span><span id="key" aria-label="скрыт">••••••••••••••••</span><button type="button" class="plain square" data-copy="key" data-what="ключ"></button>
+    </div>
+    <p class="muted">Кто знает ключ, тот управляет телефонами: не вставляйте его в скрипты и ссылки. Примеры ниже читают его из файла.</p>
+  </section>
+  <section aria-labelledby="powershell-title">
+    <div class="split"><h2 id="powershell-title">PowerShell</h2><button type="button" class="plain square" data-copy="powershell" data-what="пример для PowerShell"></button></div>
+    <pre id="powershell" tabindex="0" aria-label="Пример для PowerShell"></pre>
+  </section>
+  <section aria-labelledby="python-title">
+    <div class="split"><h2 id="python-title">Python</h2><button type="button" class="plain square" data-copy="python" data-what="пример для Python"></button></div>
+    <pre id="python" tabindex="0" aria-label="Пример для Python"></pre>
+  </section>
+</main>
+
+<div id="menu" popover>
+  <button id="rooted" type="button" title="Приложения смогут получить полные права через su, пока это не выключить."></button>
+  <button id="otherwise" type="button"></button>
+  <button id="cold" type="button" title="Android загрузится заново. Приложения и файлы останутся, открытое закроется."></button>
+  <hr>
+  <button id="copy-open" type="button">Создать копию…</button>
+  <button id="renew" type="button">Новые идентификаторы…</button>
+  <hr>
+  <button id="reset" type="button">Сбросить…</button>
+  <button id="delete" class="danger" type="button">Удалить…</button>
+  <p id="menu-hint" class="muted"></p>
+</div>
+
+<div id="notices"></div>
+
+<dialog id="creator" aria-labelledby="creator-title">
+  <form id="create" autocomplete="off">
+    <h2 id="creator-title">Новый телефон</h2>
+    <div class="parts">
+      <fieldset>
+        <legend>Телефон</legend>
+        <div class="pair">
+          <label>Модель<select id="new-profile" required></select></label>
+          <label>Android<select id="new-android" required aria-describedby="android-hint"></select></label>
+        </div>
+        <div><p id="android-hint" class="muted" aria-live="polite"></p></div>
+        <div class="pair even">
+          <label>Память<select id="new-ram" aria-describedby="new-power"><option value="2048">2 ГБ</option><option value="3072">3 ГБ</option><option value="4096">4 ГБ</option></select></label>
+          <label>Ядра процессора<select id="new-cores" aria-describedby="new-power"><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="8">8</option></select></label>
+        </div>
+        <div><p id="new-power" class="muted">С четырьмя ядрами телефон быстрее и плавнее. Чем больше памяти и ядер, тем тяжелее компьютеру.</p></div>
+      </fieldset>
+      <fieldset>
+        <legend>Как назвать</legend>
+        <div class="pair">
+          <label>Имя<input id="new-name" required autofocus maxlength="31" pattern="[a-z0-9][a-z0-9\-]*" spellcheck="false" title="Строчные латинские буквы, цифры и дефис; первый знак не дефис" aria-describedby="new-names"></label>
+          <label>Количество<input id="new-count" type="number" required min="1" max="10" value="1"></label>
+        </div>
+        <div><p id="new-names" class="muted" aria-live="polite"></p></div>
+      </fieldset>
+      <fieldset>
+        <legend>Связь</legend>
+        <div><label>Номер телефона
+          <input id="new-number" type="tel" maxlength="24" placeholder="случайный" spellcheck="false" aria-describedby="number-hint">
+          <span id="number-hint" class="muted"></span>
+        </label></div>
+        <div><label>Прокси
+          <textarea id="new-proxy" rows="1" placeholder="без прокси" spellcheck="false" aria-describedby="new-proxy-hint"></textarea>
+          <span id="new-proxy-hint" class="muted"></span>
+        </label></div>
+        <div id="new-saving-row" hidden><label class="toggle">Беречь трафик<input id="new-saving" class="switch" type="checkbox" checked aria-describedby="new-saves"></label>
+          <p id="new-saves" class="muted"></p></div>
+      </fieldset>
+    </div>
+    <footer>
+      <p id="create-error" class="error" role="alert" hidden></p>
+      <p class="muted">Подготовка занимает несколько минут. Сразу готовятся не больше трёх телефонов, остальные ждут очереди.</p>
+      <div class="split">
+        <label class="check"><input id="new-start" type="checkbox"><span>Запустить, когда будет готов <span class="muted">(окно не закрывайте)</span></span></label>
+        <div class="buttons"><button id="create-cancel" type="button">Отмена</button><button id="create-go" class="main">Создать</button></div>
+      </div>
+    </footer>
+  </form>
+</dialog>
+
+<dialog id="copier" aria-labelledby="copier-title">
+  <form id="copy" autocomplete="off">
+    <h2 id="copier-title"></h2>
+    <p class="muted">Новый телефон получит все приложения, файлы, аккаунты и настройки.</p>
+    <label>Имя копии
+      <input id="copy-name" required autofocus maxlength="31" pattern="[a-z0-9][a-z0-9\-]*" spellcheck="false" title="Строчные латинские буквы, цифры и дефис; первый знак не дефис">
+      <span class="muted">Строчные латинские буквы, цифры и дефис, до 31 знака.</span>
+    </label>
+    <label class="check"><input id="copy-own" type="checkbox" aria-describedby="copy-own-hint">Свои идентификаторы</label>
+    <p id="copy-own-hint" class="muted">С ними копия готовится 1–2 минуты. Без них несколько секунд, но приложения не отличат её от исходного телефона.</p>
+    <div id="copy-wait" role="status"><p id="copy-reason"></p><button id="copy-stop" type="button">Остановить</button></div>
+    <p id="copy-error" class="error" role="alert" hidden></p>
+    <div class="buttons"><button id="copy-cancel" type="button">Отмена</button><button id="copy-go" class="main">Создать копию</button></div>
+  </form>
+</dialog>
+
+<dialog id="collector" aria-labelledby="collector-title">
+  <form method="dialog">
+    <div class="split"><h2 id="collector-title">Снять модель с телефона</h2><button autofocus>Закрыть</button></div>
+    <ol>
+      <li>На телефоне откройте «Настройки», затем «О телефоне», и семь раз нажмите на строку «Номер сборки». У Samsung она внутри «Сведения о ПО», у Xiaomi нажимайте на строку с версией MIUI или HyperOS.</li>
+      <li>В настройках появится раздел «Для разработчиков», проще найти его поиском. Включите в нём «Отладка по USB».</li>
+      <li>Подключите телефон к компьютеру кабелем.</li>
+      <li>На экране телефона появится вопрос об отладке. Нажмите «Разрешить».</li>
+    </ol>
+    <p class="muted">Снимается только описание модели. Номер телефона, IMEI, аккаунты и приложения не читаются, на телефон ничего не ставится.</p>
+    <p class="muted">Диапазон и точность датчиков по кабелю не узнать. Их добавит отчёт Chek VM с этого телефона: кнопка «Загрузить из файла» в разделе «Модели».</p>
+    <h3>Подключённые телефоны</h3>
+    <ul id="devices"></ul>
+    <p id="no-devices" class="muted" role="status"></p>
+    <div id="collected" role="status" hidden>
+      <p><b id="collected-name"></b><br><span id="collected-about"></span></p>
+      <button id="collected-use" class="main" type="button">Создать телефон…</button>
+    </div>
+    <p id="collect-error" class="error" role="alert" hidden></p>
+  </form>
+</dialog>
+
+<dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+  <form method="dialog">
+    <h2 id="confirm-title"></h2>
+    <div id="confirm-text"></div>
+    <div class="buttons"><button id="confirm-no" value="" autofocus>Отмена</button><button id="confirm-go" value="yes"></button></div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+
+const POLL_MS = 1500;
+const JOURNAL_ROWS = 200;
+
+/* What the server says about long work, in Russian. Anything else is shown as is. */
+const BUSY_TEXT = new Map([
+  ["creating", "создаю телефон"],
+  ["copying", "создаю копию"],
+  ["being copied", "копируется"],
+  ["waiting for its turn", "ждёт очереди"],
+  ["waiting for the network adapters", "ждёт сетевые адаптеры"],
+  ["starting", "запускаю"],
+  ["restarting", "перезагружаю"],
+  ["checking the proxy", "проверяю прокси"],
+  ["erasing", "стираю данные"],
+  ["deleting", "удаляю"],
+  ["installing an app", "устанавливаю приложение"],
+  ["first start of Android, this takes one to three minutes", "первый запуск Android, это 1–3 минуты"],
+  ["waiting for Android to calm down", "Android заканчивает настройку"],
+  ["saving the state", "сохраняю состояние"],
+  ["giving it identifiers of its own", "меняю идентификаторы"],
+  ["giving it identifiers of its own, this takes a minute or two", "меняю идентификаторы, это 1–2 минуты"],
+]);
+/* The same for refusals and warnings. */
+const SERVER_TEXT = [
+  [/^phone "[^"]*" already exists$/, "Телефон с таким именем уже есть."],
+  [/^bad phone name .*$/s, "Такое имя не подходит. Нужны строчные латинские буквы, цифры и дефис, до 31 знака."],
+  [/^there is no phone .*$/, "Такого телефона больше нет."],
+  [/^phone "[^"]*" is busy: (.*)$/, (_, work) => `Телефон занят: ${BUSY_TEXT.get(work) ?? work}.`],
+  [/^phone "[^"]*" is busy with another litedroid command$/, "Телефон занят другой командой litedroid."],
+  [/^phone "[^"]*" is running on port \d+; stop it first$/, "Телефон работает. Сначала остановите его."],
+  [/^phone "[^"]*" is not running; start it first$/, "Телефон выключен. Сначала запустите его."],
+  [/^phone "[^"]*" is not prepared yet.*$/, "Телефон не подготовлен. Сбросьте его, чтобы начать подготовку заново."],
+  [/^not enough resources: (\d+) MB of memory needed, (\d+) MB free.*$/, (_, need, free) => `Мало ресурсов, запустить невозможно: нужно ${gigabytes(need)} памяти, доступно ${gigabytes(free)}. Остановите другой телефон или закройте лишние программы.`],
+  [/^not enough resources: (\d+) MB of disk space needed, (\d+) MB free$/, (_, need, free) => `Мало ресурсов: на диске нужно ${gigabytes(need)}, свободно ${gigabytes(free)}. Освободите место.`],
+  [/^no free port between .*$/, "Запущено предельное число телефонов. Остановите один из них."],
+  [/^the direct network needs adapters in Windows; .*$/, "Для Wi-Fi напрямую сначала добавьте сетевые адаптеры в Windows: кнопка «Добавить адаптеры» слева внизу."],
+  [/^none of the (\d+) network adapters is free; .*$/, "Не хватает сетевых адаптеров: все $1 заняты. Остановите один из телефонов с Wi-Fi напрямую или добавьте адаптеры слева внизу."],
+  [/^there are as many network adapters as phones can run$/, "Адаптеров уже хватает на все телефоны."],
+  [/^network adapters are being added already$/, "Адаптеры уже добавляются."],
+  [/^Windows was not allowed to add or remove adapters$/, "Windows не получила разрешения."],
+  [/^an adapter is in use; .*$/, "Адаптер занят. Остановите телефоны с Wi-Fi напрямую."],
+  [/^'(.*)' of another program uses the same driver .*$/, "Такой же драйвер использует другая программа, адаптер «$1». Установка помешала бы ей."],
+  [/^the network of '(.*)' has the addresses needed here$/, "Нужные адреса уже заняты сетью «$1»."],
+  [/^Windows allows one address translation, and '(.*)' is already there$/, "В Windows уже есть трансляция адресов «$1», а вторую она не разрешает."],
+  [/^Android booted from scratch this once: .*$/, "Android один раз загрузился с нуля: прошлое состояние сохранил другой движок. Приложения и файлы на месте."],
+  [/^no network adapter was free, .*$/, "Не хватает сетевых адаптеров, все заняты. До следующего запуска соединения этого телефона открывает Windows, и сайты могут это заметить. Добавить адаптеры можно слева внизу."],
+  [/^this phone has no proxy; .*$/, "У телефона нет прокси. Сначала напишите его адрес."],
+  [/^not a proxy: .*$/s, "Это не похоже на адрес прокси. Пишите так: socks5://логин:пароль@хост:порт или http://…"],
+  [/^the proxy cannot be reached: (.*)$/s, "Прокси недоступен: $1"],
+  [/^the proxy did not answer in time$/, "Прокси не ответил вовремя."],
+  [/^the proxy refused the user name or the password$/, "Прокси не принял логин или пароль."],
+  [/^the proxy refused the connection \((.*)\)$/s, "Прокси отказался соединять: $1"],
+  [/^the proxy answered something else, is it really (\w+)\?$/, "Ответ не похож на прокси $1. Проверьте вид прокси (socks5 или http) и порт."],
+  [/^the proxy works, but nobody knows where it is; .*$/, "Прокси работает, но его место узнать не удалось. Попробуйте позже или снимите галочку «Язык, время и место по прокси»."],
+  [/^the proxy works, but (.*)$/s, "Прокси отвечает, но для телефона не подходит: $1"],
+  [/^language, time zone and place follow the proxy of this phone; .*$/, "Язык, время и место берутся по прокси. Чтобы задать свои, снимите эту галочку в разделе «Прокси»."],
+  [/^the proxy changes its address between connections, (\S+) is one of them$/, "Прокси меняет адрес от соединения к соединению. Один из адресов: $1."],
+  [/^downloads in the background: .*$/, "Не удалось запретить загрузки в фоне: телефон может потратить лишний трафик."],
+  [/^the way to the proxy does not work: (.*)$/s, "Не удалось провести сеть телефона через прокси: $1"],
+  [/^network adapter (\d+) does not work: (.*)$/s, "Сетевой адаптер litedroid $1 не работает: $2"],
+  [/^the emulator closed before Android started, see (.*)$/, "Эмулятор закрылся раньше, чем запустился Android. Подробности: $1"],
+  [/^Android did not start within (\d+) s, see (.*)$/, "Android не запустился за $1 с. Подробности: $2"],
+  [/^phone "[^"]*" did not close in time and was ended by force.*$/, "Телефон не закрылся вовремя, его пришлось закрыть силой. Последние изменения могли пропасть."],
+  [/^phone "[^"]*" could not be closed even by force.*$/, "Телефон не закрывается даже силой. Завершите его emulator.exe в диспетчере задач."],
+  [/^the phone moved to port (\d+), .*$/, "Телефон перешёл на порт $1, поэтому Android загружен заново. Приложения и файлы на месте."],
+  [/^Android (\d+) is not installed.*$/s, "Образ Android $1 не установлен."],
+  [/^(.*) came out with Android (\d+), there was no Android (\d+) for it$/, "$1 вышел с Android $2, версии $3 для него не было."],
+  [/^a real (.*) never had Android (\d+)$/, "Настоящий $1 никогда не получал Android $2."],
+  [/^the change of identifiers was not finished; .*$/, "Смена идентификаторов не закончена. Повторите её в меню телефона."],
+  [/^the identifiers stayed: (.*)$/s, "Остались прежние идентификаторы: $1"],
+  [/^there is no profile .*$/, "Такой модели больше нет."],
+  [/^profile .* belongs to litedroid itself; .*$/, "Эта модель встроена в litedroid. Дайте своей другой id."],
+  [/^bad profile id .*$/, "Такой id модели не подходит. Нужны строчные латинские буквы, цифры и дефис, до 64 знаков."],
+  [/^profile is not valid TOML: (.*)$/s, "Это не описание модели в формате TOML: $1"],
+  [/^profile field (`[^`]*`) (.*)$/, "Поле $1 в описании модели не подходит: $2"],
+  [/^the phone did not tell its (.*)$/, "Телефон не сообщил то, без чего модель не снять: $1"],
+  [/^no phone .* is attached to the computer; .*$/, "Телефон больше не подключён к компьютеру."],
+  [/^phone .* does not let itself be read; .*$/, "Телефон не даёт себя читать. Разрешите отладку на его экране."],
+  [/^phone .* does not answer; attach it again$/, "Телефон не отвечает. Подключите его заново."],
+  [/^cannot run (.*?): .*$/s, "Не удалось запустить $1. Проверьте, что Android SDK установлен."],
+  [/^the phone did not answer within (\d+) s$/, "Телефон не ответил за $1 с. Попробуйте ещё раз."],
+  [/^(.*) did not answer within (\d+) s$/, "Программа $1 не ответила за $2 с. Попробуйте ещё раз."],
+  [/^litedroid failed while doing this$/, "Внутренняя ошибка litedroid."],
+];
+const STATES = {
+  stopped: ["выключен", ""],
+  starting: ["запускается", "wait"],
+  running: ["работает", "good"],
+  exited: ["закрылся сам", "bad"],
+  unready: ["не подготовлен", "bad"],
+  damaged: ["повреждён", "bad"],
+};
+/** Long work by the server's names: what is going on, how it ended, how the journal calls it. */
+const ACTIONS = {
+  create: { now: "создаю телефон", done: "Готово к запуску", failed: "Не удалось создать", title: "создание" },
+  copy: { now: "создаю копию", done: "Копия готова", failed: "Не удалось скопировать", title: "копирование" },
+  start: { now: "запускаю", done: "Запущено", failed: "Не удалось запустить", title: "запуск" },
+  stop: { now: "выключаю", done: "Выключено", failed: "Не удалось выключить", title: "остановка" },
+  restart: { now: "перезагружаю", done: "Перезагружено", failed: "Не удалось перезагрузить", title: "перезагрузка" },
+  renew: { now: "меняю идентификаторы", done: "Идентификаторы теперь новые", failed: "Не удалось сменить идентификаторы", title: "смена идентификаторов" },
+  reset: { now: "сбрасываю", done: "Сброшено", failed: "Не удалось сбросить", title: "сброс" },
+  delete: { now: "удаляю", done: "Удалено", failed: "Не удалось удалить", title: "удаление" },
+  install: { title: "установка APK" },
+};
+
+const dom = Object.fromEntries([...document.querySelectorAll("[id]")].map((node) => [node.id, node]));
+
+function element(tag, className = "", text = "") {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  if (tag === "button") node.type = "button";
+  return node;
+}
+
+/** A picture from the set at the top of the page. */
+function icon(name) {
+  const [svg, use] = ["svg", "use"].map((tag) => document.createElementNS("http://www.w3.org/2000/svg", tag));
+  svg.setAttribute("class", "icon");
+  use.setAttribute("href", `#i-${name}`);
+  svg.append(use);
+  return svg;
+}
+
+/** A button of nothing but a picture. */
+function iconButton(name, title, className = "") {
+  const button = element("button", `square ${className}`);
+  button.title = title;
+  button.setAttribute("aria-label", title);
+  button.append(icon(name));
+  return button;
+}
+
+/* ---------- Server ---------- */
+
+let token = "";
+
+/* The token must not stay in the address: it would get into history and screenshots. */
+function takeToken() {
+  const fromHash = new URLSearchParams(location.hash.slice(1)).get("token");
+  if (fromHash) history.replaceState(null, "", location.pathname + location.search);
+  token = window.LITEDROID_TOKEN || fromHash || token;
+}
+
+class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function translate(text) {
+  const [pattern, words] = SERVER_TEXT.find(([known]) => known.test(text)) ?? [];
+  return pattern ? text.replace(pattern, words) : text;
+}
+
+async function request(method, path, { json, body, signal } = {}) {
+  const headers = { Authorization: `Bearer ${token}` };
+  if (json !== undefined) {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(json);
+  }
+  let response;
+  try {
+    response = await fetch(path, { method, headers, body, signal, cache: "no-store" });
+  } catch {
+    throw new ApiError("нет связи с litedroid", 0);
+  }
+  if (response.ok) return response;
+  const answer = await response.json().catch(() => null);
+  throw new ApiError(translate(answer?.error ?? `ответ с кодом ${response.status}`), response.status);
+}
+
+const api = async (...args) => (await request(...args)).json();
+const phonePath = (name, rest = "") => `/v1/phones/${encodeURIComponent(name)}${rest}`;
+
+/* ---------- State ---------- */
+
+let phones = [];
+let loaded = false;
+/** The open phone, if any. It takes the place of the open section. */
+let selected = null;
+/** The open section, by the id of its element. */
+let section = "overview";
+/** Section -> the button that opens it. */
+const SECTIONS = { overview: "everyone", models: "models-open", journal: "journal-open", "api-help": "api-open" };
+let problem = "";
+/**
+ * Work asked for in this window, one at a time for each phone: name -> {text, ...}.
+ * Long work has an `action` and ends with an event, see `ask`. A record goes only
+ * through `forget`, and nothing may take the place of one that is still there.
+ */
+const jobs = new Map();
+/** Settings requests under way: name -> count. They must not lock the panel being used. */
+const saving = new Map();
+/** Phones to start as soon as they are ready. */
+const toStart = new Set();
+/** Phones ticked in the overview. */
+const chosen = new Set();
+
+/** work-2 before work-10. */
+const byName = new Intl.Collator("en", { numeric: true }).compare;
+const find = (name) => phones.find((phone) => phone.name === name);
+const current = () => find(selected);
+const isOff = ({ state }) => state === "stopped" || state === "exited";
+const isAlive = ({ state }) => state === "running" || state === "starting";
+
+const FITS = {
+  start: isOff,
+  stop: isAlive,
+  restart: ({ state }) => state === "running",
+  copy: isOff,
+  renew: isOff,
+  reset: (phone) => isOff(phone) || phone.state === "unready",
+  delete: (phone) => !isAlive(phone),
+  install: ({ state }) => state === "running",
+};
+function can(action, phone) {
+  if (!phone || !FITS[action](phone)) return false;
+  // Several copies of one phone may be made at a time.
+  return !busyText(phone) || (action === "copy" && phone.busy === "being copied");
+}
+
+function busyText(phone) {
+  const text = phone.busy;
+  if (!text) return jobs.get(phone.name)?.text ?? "";
+  return BUSY_TEXT.get(text) ?? text;
+}
+
+let newestLoad = 0;
+let loadTimer = 0;
+/** Number of the last event seen; null asks for all of them. */
+let lastEvent = null;
+
+/** Ask for the list and the news now. Answers to earlier questions are out of date and dropped. */
+async function refresh() {
+  clearTimeout(loadTimer);
+  const mine = ++newestLoad;
+  const accepted = [...jobs].filter(([, job]) => job.accepted);
+  askHost();
+  let list, news, trouble;
+  try {
+    const signal = AbortSignal.timeout(10000);
+    // In this order: an event comes before its phone stops being busy, so
+    // accepted work that neither answer mentions is lost.
+    list = await api("GET", "/v1/phones", { signal });
+    news = await askEvents(signal);
+  } catch (error) {
+    trouble = error;
+  }
+  if (mine !== newestLoad) return;
+  let wait = POLL_MS;
+  if (trouble) {
+    problem = describe(trouble);
+    lastEvent = null; // the server may be another one when it answers again
+  } else {
+    lastEvent = news.last;
+    news.events.forEach(takeEvent);
+    // Their phones are still busy in this list, but no longer.
+    if (news.events.length) wait = 200;
+    phones = withAwaited(list);
+    for (const [name, job] of accepted) checkLost(name, job, news.restarted);
+    for (const name of chosen) if (!find(name)) chosen.delete(name);
+    if (selected && !current()) select(null);
+    loaded = true;
+    problem = "";
+  }
+  loadTimer = setTimeout(refresh, wait);
+  render();
+  startReady();
+}
+
+/** Soon enough for a person, and once for many reasons. */
+function refreshSoon() {
+  clearTimeout(loadTimer);
+  loadTimer = setTimeout(refresh, 50);
+}
+
+function describe({ status, message }) {
+  if (status === 401) {
+    return token
+      ? "Ключ доступа не подошёл. Откройте окно заново."
+      : "Нет ключа доступа. Закройте окно и откройте его заново.";
+  }
+  return status ? `Не удалось получить список: ${message}` : "Нет связи с litedroid. Пробую снова…";
+}
+
+async function askEvents(signal) {
+  const all = () => api("GET", "/v1/events", { signal });
+  if (lastEvent === null) return all();
+  const news = await api("GET", `/v1/events?after=${lastEvent}`, { signal });
+  // The server was restarted and counts from the beginning.
+  return news.last < lastEvent ? { ...await all(), restarted: true } : news;
+}
+
+/** The list with phones that were asked for but are not listed yet. */
+function withAwaited(list) {
+  const listed = list.filter((phone) => !phone.awaited);
+  const names = new Set(listed.map((phone) => phone.name));
+  const awaited = [...jobs].filter(([name, job]) => job.phone && !names.has(name))
+    .map(([name, job]) => ({ ...job.phone, name, state: "unready", settings: {}, awaited: true }));
+  return [...listed, ...awaited].sort((a, b) => byName(a.name, b.name));
+}
+
+/** Open one phone, or none for null. */
+function select(name) {
+  if (selected === name) return;
+  selected = name;
+  drafts.clear();
+  clearFile(dom.gpx);
+}
+
+/** Show one phone, or all of them for null. */
+function show(name) {
+  select(name);
+  section = "overview";
+  render();
+  if (name) rows.get(name)?.item.scrollIntoView({ block: "nearest" });
+  refreshSoon();
+}
+
+function go(to) {
+  select(null);
+  section = to;
+  render();
+}
+dom.everyone.onclick = () => show(null);
+
+/* ---------- Messages ---------- */
+
+const notices = new Map();
+
+/** "Words: phones. Details". The same about several phones makes one message. */
+function notify(kind, words, name = "", details = "") {
+  // The free memory in a refusal differs from phone to phone, the trouble does not.
+  const sense = [kind, words, details.replace(/\d+(,\d+)?/g, "#")].join("\n");
+  if (!notices.has(sense)) notices.set(sense, notice(kind, sense));
+  const { box, text, names, timer } = notices.get(sense);
+  if (name) names.add(name);
+  text.textContent = [names.size ? `${words}: ${[...names].sort(byName).join(", ")}` : words, details].filter(Boolean).join(". ");
+  dom.notices.append(box);
+  clearTimeout(timer);
+  if (kind === "info") notices.get(sense).timer = setTimeout(dismiss, 6000, sense);
+  // Good news makes room first, an unread error stays as long as possible.
+  if (notices.size > 4) dismiss([...notices.keys()].find((key) => key.startsWith("info")) ?? notices.keys().next().value);
+}
+
+function notice(kind, sense) {
+  const box = element("div", `notice ${kind}`);
+  box.setAttribute("role", kind === "error" ? "alert" : "status");
+  const text = element("p");
+  const close = element("button", "", "×");
+  close.setAttribute("aria-label", "Закрыть");
+  close.onclick = () => dismiss(sense);
+  box.append(text, close);
+  return { box, text, names: new Set(), timer: 0 };
+}
+
+function dismiss(sense) {
+  notices.get(sense)?.box.remove();
+  notices.delete(sense);
+}
+
+/* ---------- Journal ---------- */
+
+/** Rows by number and time of the event, because numbers start anew with the server. */
+const journal = new Map();
+/** Failures of work from elsewhere, told only by a count next to the section. */
+let unseen = 0;
+
+function duration(seconds) {
+  if (seconds < 60) return `${decimals.format(seconds)} с`;
+  const whole = Math.round(seconds);
+  return `${Math.floor(whole / 60)} мин ${whole % 60} с`;
+}
+
+function moment(time) {
+  const date = new Date(time * 1000);
+  const clock = date.toLocaleTimeString("ru");
+  if (date.toDateString() === new Date().toDateString()) return clock;
+  return `${date.toLocaleDateString("ru", { day: "numeric", month: "short" })}, ${clock}`;
+}
+
+function warningsOf({ recovered, warnings } = {}) {
+  const words = (warnings ?? []).map(translate);
+  if (recovered) words.unshift("Сохранённое состояние не ожило, Android загружен заново. Приложения и файлы на месте.");
+  return words;
+}
+
+/** Put an event into the journal and end the work of this window that it is about. */
+function takeEvent(event) {
+  const key = `${event.id} ${event.time}`;
+  if (journal.has(key)) return;
+  const row = element("tr", event.ok ? "" : "failed");
+  const outcome = event.ok ? ["Готово", ...warningsOf(event.answer)].join("\n") : translate(event.error ?? "не удалось");
+  row.append(...[moment(event.time), event.phone, ACTIONS[event.action]?.title ?? event.action, outcome, duration(event.seconds)]
+    .map((text) => element("td", "", text)));
+  dom.events.prepend(row);
+  journal.set(key, row);
+  if (journal.size > JOURNAL_ROWS) {
+    const [oldest, last] = journal.entries().next().value;
+    last.remove();
+    journal.delete(oldest);
+  }
+
+  const job = jobs.get(event.phone);
+  // An event from before the question belongs to somebody else.
+  const ours = job?.action === event.action && event.time + 1 >= job.since;
+  if (!event.ok && !ours && loaded && section !== "journal") unseen += 1;
+  if (!ours) return;
+  forget(event.phone);
+  if (!job.direct) settle(event.phone, job, event);
+}
+
+dom["journal-open"].onclick = () => {
+  unseen = 0;
+  go("journal");
+};
+dom["failed-only"].onchange = () => render();
+
+function renderJournal() {
+  const only = dom["failed-only"].checked;
+  dom.events.classList.toggle("only-failed", only);
+  dom["no-events"].hidden = only ? Boolean(dom.events.querySelector(".failed")) : journal.size > 0;
+  setText(dom["no-events"], only ? "Ошибок не было." : "Пока ничего не было.");
+}
+
+/* ---------- Long work ---------- */
+
+function forget(name) {
+  jobs.get(name)?.leave?.();
+  jobs.delete(name);
+}
+
+/** Why nothing else can be asked of a phone now; empty if it can. */
+function occupied(name) {
+  const job = jobs.get(name);
+  return job ? `Телефон занят: ${job.text}.` : "";
+}
+
+/**
+ * Ask the server for long work without waiting for its end: the browser keeps
+ * only six connections to one address. Returns why it was refused at once;
+ * otherwise the end comes with an event.
+ */
+async function ask(action, name, { source = name, json, ...more } = {}) {
+  if (occupied(name)) return occupied(name);
+  const job = { action, text: ACTIONS[action].now, since: Date.now() / 1000, ...more };
+  jobs.set(name, job);
+  phones = withAwaited(phones);
+  render();
+  const path = {
+    create: "/v1/phones",
+    delete: phonePath(name),
+  }[action] ?? phonePath(source, `/${action}`);
+  try {
+    await api(action === "delete" ? "DELETE" : "POST", `${path}?wait=false`, { json });
+    job.accepted = true;
+    return "";
+  } catch (error) {
+    if (jobs.get(name) !== job) return ""; // its event was faster
+    forget(name);
+    phones = withAwaited(phones);
+    render();
+    return error.message;
+  } finally {
+    refreshSoon();
+  }
+}
+
+async function run(action, name, options) {
+  const refusal = await ask(action, name, options);
+  if (refusal) notify("error", ACTIONS[action].failed, name, refusal);
+}
+
+const startPhone = (name, more) => run("start", name, { json: { headless: true, ...more } });
+const restartPhone = (name, more) => run("restart", name, { json: { headless: true, ...more } });
+
+function settle(name, job, { ok, answer, error }) {
+  const { done, failed } = ACTIONS[job.action];
+  if (!ok) {
+    notify("error", failed, name, translate(error ?? ""));
+    return;
+  }
+  notify("info", done, name, answer?.exit ? `Через прокси: ${describeExit(answer.exit)}` : "");
+  for (const warning of warningsOf(answer)) {
+    const short = warning.startsWith("Не хватает");
+    notify(short ? "error" : "warning", short ? "Ошибка сети" : "Обратите внимание", name, warning);
+  }
+  if (job.startAfter) toStart.add(name);
+}
+
+/**
+ * Work that was accepted or answered, whose phone is free and that has no event:
+ * it never has one, was refused, or went down with the server.
+ */
+function checkLost(name, job, restarted) {
+  if (jobs.get(name) !== job) return;
+  const phone = find(name);
+  if (phone?.busy) return;
+  // The server may need a moment to list a new phone.
+  if (phone?.awaited && !restarted && Date.now() / 1000 - job.since < 60) return;
+  forget(name);
+  if (job.direct) return; // the answer has been told
+  phones = withAwaited(phones);
+  notify("warning", `Неизвестно, чем закончилось: ${ACTIONS[job.action].title}`, name, "Программа litedroid перезапускалась, проверьте телефон.");
+}
+
+/* The server lets go of a phone only after the event, so not right from `settle`. */
+function startReady() {
+  for (const name of toStart) {
+    const phone = find(name);
+    if (phone?.busy || jobs.has(name)) continue;
+    toStart.delete(name);
+    if (can("start", phone)) startPhone(name);
+  }
+}
+
+/** Shorter work that is awaited right here. */
+async function act(name, text, failure, work, action) {
+  if (occupied(name)) {
+    notify("error", failure, name, occupied(name));
+    return undefined;
+  }
+  const job = { text, action, since: Date.now() / 1000, direct: true };
+  job.gone = new Promise((resolve) => { job.leave = resolve; });
+  jobs.set(name, job);
+  render();
+  try {
+    return await work();
+  } catch (error) {
+    notify("error", failure, name, error.message);
+    return undefined;
+  } finally {
+    // The record waits for its event, which would look like work of a script without it.
+    job.accepted = true;
+    refresh();
+  }
+}
+
+/* ---------- Drawing the page ---------- */
+
+const decimals = new Intl.NumberFormat("ru", { maximumFractionDigits: 1 });
+const shares = new Intl.NumberFormat("ru", { maximumFractionDigits: 2 });
+const gigabytes = (mb) => `${decimals.format(mb / 1024)} ГБ`;
+const rules = new Intl.PluralRules("ru");
+/** Parts of one, such as 0.5, go with the form for two. */
+const plural = (count, one, two, five) => ({ one, many: five })[rules.select(count)] ?? two;
+
+function setText(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
+
+function showState(node, phone) {
+  const busy = busyText(phone);
+  const [words, tone] = STATES[phone.state] ?? [phone.state, ""];
+  setText(node, busy || words);
+  node.title = node.textContent;
+  node.dataset.tone = busy ? "wait" : tone;
+}
+
+const modelOf = (phone) => (phone.state === "damaged" ? ""
+  : `${phone.model}, Android ${phone.android}${phone.settings.root ? ", root" : ""}`);
+
+/** One button that starts or stops, so it keeps its place and the focus. */
+function showPower(button, phone) {
+  const alive = isAlive(phone);
+  setText(button, alive ? "Остановить" : "Запустить");
+  button.hidden = !alive && !isOff(phone);
+  button.disabled = Boolean(busyText(phone));
+}
+
+function switchPower(name) {
+  if (isAlive(find(name))) run("stop", name);
+  else startPhone(name);
+}
+
+/* Items are kept and changed in place, so polling moves neither focus nor scroll. */
+function keepItems(items, parent, names, create) {
+  for (const [name, { item }] of items) {
+    if (names.includes(name)) continue;
+    item.remove();
+    items.delete(name);
+  }
+  names.forEach((name, index) => {
+    if (!items.has(name)) items.set(name, create(name));
+    const { item } = items.get(name);
+    if (parent.children[index] !== item) parent.insertBefore(item, parent.children[index] ?? null);
+  });
+}
+
+const rows = new Map();
+
+function phoneRow(name) {
+  const item = element("li");
+  const button = element("button", "phone");
+  const [title, state] = ["name cut", "state"].map((className) => element("span", className));
+  title.textContent = name;
+  button.append(title, state);
+  button.onclick = () => show(name);
+  item.append(button);
+  return { item, button, state };
+}
+
+/** Marks the open one of several buttons. */
+function setCurrent(button, open) {
+  if (open) button.setAttribute("aria-current", "page");
+  else button.removeAttribute("aria-current");
+}
+
+function renderList() {
+  keepItems(rows, dom.list, phones.map(({ name }) => name), phoneRow);
+  for (const phone of phones) {
+    const row = rows.get(phone.name);
+    showState(row.state, phone);
+    row.button.title = [phone.name, modelOf(phone), row.state.textContent].filter(Boolean).join("\n");
+    setCurrent(row.button, phone.name === selected);
+  }
+  dom["list-title"].hidden = !phones.length;
+  setText(dom["phones-count"], loaded ? String(phones.length) : "");
+  for (const [id, button] of Object.entries(SECTIONS)) setCurrent(dom[button], !selected && section === id);
+}
+
+function stageText(phone) {
+  const busy = busyText(phone);
+  switch (phone.state) {
+    case "running":
+      return live.note;
+    case "starting":
+      return "Телефон запускается…";
+    case "stopped":
+      return busy ? `Подождите: ${busy}.` : "Телефон выключен.";
+    case "exited":
+      return busy ? `Подождите: ${busy}.` : "Эмулятор закрылся сам, без команды. Телефон можно запустить снова.";
+    case "unready":
+      return busy
+        ? `Готовлю телефон: ${busy}.`
+        : "Подготовка не закончена. Сбросьте телефон, чтобы начать её заново, или удалите его.";
+    case "damaged":
+      return "Описание телефона не читается. Его можно только удалить.";
+    default:
+      return "";
+  }
+}
+
+/** A field that lost focus only because it was locked gets it back later. */
+let parkedFocus = null;
+
+function render() {
+  const focused = document.activeElement;
+  const phone = current();
+
+  dom.problem.hidden = !problem;
+  setText(dom.problem, problem);
+  renderList();
+  dom.new.disabled = !loaded;
+  setText(dom["journal-badge"], String(unseen));
+  dom["journal-badge"].hidden = !unseen;
+  dom["journal-open"].title = unseen ? `Новых ошибок из скриптов: ${unseen}` : "";
+  renderResources();
+
+  for (const id of Object.keys(SECTIONS)) dom[id].hidden = Boolean(phone) || section !== id;
+  dom.phone.hidden = !phone;
+  if (phone) renderPhone(phone);
+  else if (section === "overview") renderOverview();
+  else if (section === "journal") renderJournal();
+  syncLive(phone);
+  if (phone) {
+    dom.glass.hidden = !dom.screen.hidden || !dom.launch.hidden;
+    dom.glass.style.aspectRatio = phone.width ? `${phone.width} / ${phone.height}` : "";
+    const text = stageText(phone);
+    setText(dom.note, text);
+    // That it is off stands next to its name already.
+    dom["launch-word"].hidden = phone.state === "stopped";
+    setText(dom["launch-word"], text);
+    dom.note.hidden = !text || !dom.launch.hidden;
+    dom.note.classList.toggle("over", !dom.screen.hidden);
+  }
+  renderMenu();
+  if (dom.creator.open) showPlan();
+  if (dom.copier.open) showCopy();
+
+  if (focused?.matches(":disabled")) parkedFocus = focused;
+  if (parkedFocus && !parkedFocus.matches(":disabled")) {
+    if (document.activeElement === document.body) parkedFocus.focus({ preventScroll: true });
+    parkedFocus = null;
+  }
+  // Whoever uses the keyboard goes on from the top of what is shown now.
+  if (focused && !focused.checkVisibility()) (phone ? dom.title : dom[section].querySelector("h1")).focus();
+}
+document.addEventListener("focusin", () => { parkedFocus = null; });
+document.addEventListener("pointerdown", () => { parkedFocus = null; });
+
+function renderPhone(phone) {
+  const { state } = phone;
+  const running = state === "running";
+  const locked = Boolean(busyText(phone)) && !saving.has(selected);
+
+  dom.keys.hidden = !running;
+  setText(dom.title, phone.name);
+  dom.title.title = phone.name;
+  const facts = state === "damaged" ? [] : [phone.model, `Android ${phone.android}`, networkOf(phone)];
+  if (phone.settings.root) facts.push("root");
+  setText(dom.about, facts.join(" · "));
+  dom.about.title = dom.about.textContent;
+  showWrong(dom.wrong, phone);
+  renderFacts(phone);
+  showState(dom.status, phone);
+  showPower(dom.power, phone);
+  dom.reboot.hidden = !isAlive(phone);
+  dom.reboot.disabled = !can("restart", phone);
+
+  dom.fields.disabled = locked || !(isAlive(phone) || isOff(phone));
+  dom.offline.hidden = !isOff(phone) || pane === "about";
+  dom.pending.hidden = !phone.online?.outdated || !can("restart", phone) || drafts.has(dom.proxy);
+  dom["apk-pick"].disabled = !running || locked;
+  setText(dom["apk-hint"], running ? "Или перетащите файл на экран телефона." : "Устанавливать можно, когда телефон работает.");
+  for (const button of dom.keys.children) button.disabled = locked;
+  if (takingShot) dom.shot.disabled = true;
+  fillPanel(phone.settings);
+  renderProxy();
+}
+dom.power.onclick = () => {
+  if (isAlive(current())) run("stop", selected);
+  else launch(selected);
+};
+dom.reboot.onclick = () => launch(selected, { cold: true });
+dom["pending-go"].onclick = () => restartPhone(selected);
+
+function setFact(node, text) {
+  setText(node, text || "нет");
+  node.title = node.textContent;
+  const copy = node.parentElement.querySelector("button");
+  if (copy) copy.hidden = !text;
+}
+
+function renderFacts(phone) {
+  const known = phone.state !== "damaged";
+  setFact(dom["fact-model"], known && phone.model);
+  setFact(dom["fact-android"], known && String(phone.android));
+  setFact(dom["fact-screen"], known && `${phone.width}×${phone.height}`);
+  setFact(dom["fact-ram"], known && gigabytes(phone.ram_mb));
+  setFact(dom["fact-cores"], known && String(phone.cores));
+  // Phones made by an older litedroid have none of their own.
+  setFact(dom["fact-number"], phone.identity?.number);
+  setFact(dom["fact-serial"], phone.identity?.serial);
+  setFact(dom["fact-adb"], phone.port && `emulator-${phone.port}`);
+  const { cores = null, ram_mb = null, disk_mb } = host?.phones[phone.name] ?? {};
+  setText(dom["load-cores"], cores === null ? (isAlive(phone) ? "измеряю" : "не занимает") : coresOf(cores));
+  setText(dom["load-ram"], ram_mb === null ? (isAlive(phone) ? "измеряю" : "не занимает") : gigabytes(ram_mb));
+  setText(dom["load-disk"], disk_mb === undefined ? "измеряю" : gigabytes(disk_mb));
+}
+
+/** The open tab of the panel; it stays while phones change. */
+let pane = "about";
+const tabs = [...dom.tabs.children];
+
+function showPane(id) {
+  pane = id;
+  for (const tab of tabs) {
+    const open = tab.id === `tab-${id}`;
+    tab.setAttribute("aria-selected", String(open));
+    tab.tabIndex = open ? 0 : -1;
+    dom[tab.getAttribute("aria-controls")].hidden = !open;
+  }
+  dom.panes.scrollTop = 0;
+}
+for (const [index, tab] of tabs.entries()) {
+  tab.onclick = () => {
+    showPane(tab.id.slice("tab-".length));
+    render();
+  };
+  tab.onkeydown = ({ key }) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[key];
+    if (!step) return;
+    const next = tabs[(index + step + tabs.length) % tabs.length];
+    next.click();
+    next.focus();
+  };
+}
+showPane(pane);
+
+/* ---------- Overview ---------- */
+
+const cards = new Map();
+
+function phoneCard(name) {
+  const item = element("li", "card");
+  const frame = element("div", "frame");
+  const picture = new Image();
+  picture.alt = "";
+  picture.hidden = true;
+  const hint = element("span");
+  frame.append(picture, hint);
+
+  const open = element("button", "open cut", name);
+  open.title = name;
+  open.id = `card-${name}`;
+  open.onclick = () => show(name);
+  const about = element("p", "muted cut");
+  const who = element("div", "who");
+  who.append(open, about);
+  const state = element("p", "state");
+  const network = element("p", "muted network");
+  const load = element("p", "muted load");
+  const wrong = element("div", "wrong");
+  const connection = element("div");
+  connection.append(network, wrong);
+
+  const pick = element("label", "pick");
+  const box = element("input");
+  box.type = "checkbox";
+  box.setAttribute("aria-label", `Отметить ${name}`);
+  box.onchange = () => {
+    if (box.checked) chosen.add(name);
+    else chosen.delete(name);
+    render();
+  };
+  pick.append(box);
+
+  const buttons = element("div", "buttons");
+  const power = element("button");
+  power.onclick = () => switchPower(name);
+  power.setAttribute("aria-describedby", open.id);
+  const more = element("button", "more", "⋯");
+  more.title = "Другие действия";
+  more.setAttribute("aria-label", `Другие действия, ${name}`);
+  more.setAttribute("popovertarget", "menu");
+  more.addEventListener("click", () => offerMenu(more, name));
+  buttons.append(power, more);
+
+  const facts = element("div", "facts");
+  facts.append(who, state, connection, load, pick, buttons);
+  item.append(frame, facts);
+  return { item, picture, hint, about, state, network, wrong, load, box, power, asked: 0, asking: false };
+}
+
+const coresOf = (cores) => `${shares.format(cores)} ${plural(cores, "ядро", "ядра", "ядер")}`;
+
+const NETWORKS = { wifi: "Wi-Fi", "5g": "5G", lte: "LTE", "3g": "3G", none: "Нет сети" };
+
+/** Who opens the connections. A phone that is on keeps the way it was started with. */
+function wayOf({ online, settings: { proxy, direct } }) {
+  return online?.way ?? (proxy ? "proxy" : direct && host?.adapters !== 0 ? "direct" : "windows");
+}
+
+/** How the phone is connected, and through whom. */
+function networkOf(phone) {
+  const { state, online, settings: { network, proxy } } = phone;
+  if (state === "damaged") return "";
+  const way = wayOf(phone);
+  const kind = NETWORKS[network] ?? "Wi-Fi";
+  if (way === "proxy") {
+    const country = online?.outdated ? "" : proxy?.exit?.place?.country;
+    return `${kind}, прокси${country ? `, ${countryName(country)}` : ""}`;
+  }
+  // The mobile network goes through Windows in any case.
+  return way === "direct" && (network ?? "wifi") === "wifi" ? `${kind} напрямую` : kind;
+}
+
+/** Whether sites see that Windows opens the connections, where Android could do it. */
+function looksLikeWindows(phone) {
+  const { state, awaited, settings: { network } } = phone;
+  if (awaited || state === "damaged" || state === "unready" || !host || (network ?? "wifi") !== "wifi") return false;
+  return wayOf(phone) === "windows";
+}
+
+/** The trouble with the network of a phone, and a button against it. */
+function showWrong(box, phone) {
+  box.hidden = !looksLikeWindows(phone);
+  if (box.hidden) return;
+  if (!box.firstChild) {
+    const button = element("button", "", "Исправить");
+    button.type = "button";
+    button.onclick = () => fixNetwork(box.dataset.phone);
+    box.append(element("span"), button);
+  }
+  box.dataset.phone = phone.name;
+  const [text, button] = box.children;
+  const { name, online, settings } = phone;
+  // Its settings are right already, only the start was before that.
+  const later = online && settings.direct && !withoutAdapter();
+  const word = fixing.has(name) ? "Исправляю отпечаток" : "TCP-отпечаток Windows";
+  setText(text, later ? `${word}, исчезнет после перезагрузки` : word);
+  text.title = "Соединения открывает Windows, и сайты могут это заметить. С сетевым адаптером их открывает сам Android.";
+  button.setAttribute("aria-label", `Исправить отпечаток, ${name}`);
+  button.hidden = Boolean(later) || fixing.has(name);
+}
+
+/** Phones that get an adapter as soon as there is one. */
+const fixing = new Set();
+
+async function fixNetwork(name) {
+  fixing.add(name);
+  render();
+  if ((!host.adapters || withoutAdapter()) && host.adapters_next && !host.adapters_work && !await addAdapters()) {
+    fixing.delete(name);
+    render();
+    return;
+  }
+  finishFixing();
+}
+
+function finishFixing() {
+  if (!fixing.size || host.adapters_work) return;
+  const names = [...fixing];
+  if (host.adapters_error) {
+    fixing.clear(); // the reason is told at the side
+    render();
+    return;
+  }
+  if (!host.adapters) return;
+  fixing.clear();
+  for (const name of names) {
+    if (!phones.some((phone) => phone.name === name && !phone.settings.direct)) continue;
+    inTurn(name, () => api("PATCH", phonePath(name, "/settings"), { json: { direct: true } })).then(
+      () => { notify("info", "Отпечаток Windows исчезнет со следующего запуска", name); refreshSoon(); },
+      (error) => notify("error", "Не удалось исправить сеть", name, error.message));
+  }
+  render();
+}
+
+function loadText(phone) {
+  const load = host?.phones[phone.name];
+  if (!load) return "";
+  const lines = [`${gigabytes(load.disk_mb)} на диске`];
+  if (load.ram_mb !== null) lines.unshift(`${gigabytes(load.ram_mb)} памяти`);
+  if (load.cores !== null) lines.unshift(coresOf(load.cores));
+  else if (isAlive(phone)) lines.unshift("измеряю нагрузку");
+  return lines.join("\n");
+}
+
+const FILTERS = {
+  all: () => true,
+  alive: isAlive,
+  off: ({ state }) => state === "stopped",
+  trouble: (phone) => ["exited", "damaged", "unready"].includes(phone.state) && !busyText(phone),
+};
+let filter = "all";
+const filterButtons = dom.filters.querySelectorAll("button");
+
+/** Phones that the filter and the search leave. */
+function wantedPhones() {
+  const words = dom.search.value.trim().toLowerCase();
+  return phones.filter((phone) => FILTERS[filter](phone) && `${phone.name} ${phone.model}`.toLowerCase().includes(words));
+}
+
+for (const button of filterButtons) {
+  button.onclick = () => {
+    filter = button.dataset.filter;
+    render();
+  };
+}
+dom.search.oninput = () => render();
+function showEveryone() {
+  filter = "all";
+  dom.search.value = "";
+}
+dom["show-all"].onclick = () => {
+  showEveryone();
+  render();
+};
+
+/* Tiles show the screens, the table fits more phones. The choice is kept for the next time. */
+let view = "cards";
+try {
+  if (localStorage.getItem("litedroid-view") === "table") view = "table";
+} catch { /* storage may be forbidden, then it is kept only until the window is closed */ }
+for (const name of ["cards", "table"]) {
+  dom[`view-${name}`].onclick = () => {
+    view = name;
+    try {
+      localStorage.setItem("litedroid-view", name);
+    } catch { /* see above */ }
+    render();
+  };
+}
+
+function renderOverview() {
+  const wanted = wantedPhones();
+  // What is not seen must not be stopped or deleted by a button for all ticked ones.
+  const seen = new Set(wanted.map(({ name }) => name));
+  for (const name of chosen) if (!seen.has(name)) chosen.delete(name);
+
+  dom.tools.hidden = !phones.length;
+  dom.cards.hidden = !wanted.length;
+  dom.empty.hidden = wanted.length > 0;
+  dom["show-all"].hidden = !phones.length;
+  if (phones.length) setText(dom["empty-word"], "Таких телефонов нет.");
+  else if (loaded) setText(dom["empty-word"], "Телефонов пока нет. Нажмите «Создать телефон», чтобы сделать первый.");
+  else setText(dom["empty-word"], problem ? "" : "Загружаю список телефонов…");
+  dom.cards.className = view === "table" ? "table" : "tiles";
+  dom.columns.hidden = view !== "table" || !wanted.length;
+  for (const name of ["cards", "table"]) dom[`view-${name}`].setAttribute("aria-pressed", String(view === name));
+  for (const button of filterButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+    setText(button.firstElementChild, String(phones.filter(FILTERS[button.dataset.filter]).length));
+  }
+
+  keepItems(cards, dom.cards, wanted.map(({ name }) => name), phoneCard);
+  for (const phone of wanted) {
+    const card = cards.get(phone.name);
+    const running = phone.state === "running";
+    card.item.classList.toggle("chosen", chosen.has(phone.name));
+    card.box.checked = chosen.has(phone.name);
+    setText(card.about, modelOf(phone));
+    card.about.title = card.about.textContent;
+    showState(card.state, phone);
+    setText(card.network, networkOf(phone));
+    showWrong(card.wrong, phone);
+    setText(card.load, loadText(phone));
+    showPower(card.power, phone);
+    if (!running) forgetPicture(card);
+    card.hint.hidden = !running || !card.picture.hidden;
+  }
+
+  dom.all.checked = chosen.size > 0 && chosen.size === wanted.length;
+  dom.all.indeterminate = chosen.size > 0 && chosen.size < wanted.length;
+  dom.all.disabled = !wanted.length;
+  setText(dom["chosen-count"], chosen.size ? `Отмечено: ${chosen.size}` : "");
+  // The buttons take the place of the filters, so nothing below moves.
+  dom.filters.hidden = dom.search.hidden = dom.views.hidden = chosen.size > 0;
+  dom["search-icon"].style.display = chosen.size ? "none" : "";
+  dom.group.hidden = !chosen.size;
+  for (const button of groupButtons) {
+    const names = fitting(button.dataset.action);
+    button.disabled = !names.length;
+    button.title = names.join(", ");
+  }
+  takePictures();
+}
+
+/* What a phone takes besides its own memory, as the server counts it. */
+const ENGINE_RAM_MB = 900;
+/* A twentieth of all memory stays for Windows. */
+const RAM_RESERVE = 20;
+
+function renderResources() {
+  dom.resources.hidden = !host;
+  if (!host) return;
+  const waiting = phones.filter(isOff).map((phone) => phone.ram_mb);
+  const need = (waiting.length ? Math.min(...waiting) : 2048) + ENGINE_RAM_MB;
+  const room = Math.max(0, Math.floor((host.free_ram_mb - host.total_ram_mb / RAM_RESERVE) / need));
+  setText(dom.memory, `${decimals.format(host.free_ram_mb / 1024)} из ${gigabytes(host.total_ram_mb)}`);
+  dom.memory.title = "Свободно памяти компьютера";
+  dom["memory-used"].value = 1 - host.free_ram_mb / host.total_ram_mb;
+  // Amber once no phone fits any more.
+  dom["memory-used"].high = 1 - need / host.total_ram_mb - 1 / RAM_RESERVE;
+  setText(dom.capacity, room
+    ? `Хватит ещё на ${room} ${plural(room, "телефон", "телефона", "телефонов")}`
+    : "Ещё на один телефон не хватит");
+  dom.capacity.title = `Работающему телефону нужно ${gigabytes(need)}`;
+  dom.capacity.classList.toggle("low", !room);
+  setText(dom.disk, gigabytes(host.free_disk_mb));
+  dom.disk.title = "Свободно на диске";
+  dom["old-engine"].hidden = host.own_engine;
+  renderAdapters();
+}
+
+/** As many as a computer gets at first. */
+const FIRST_ADAPTERS = 8;
+
+/** Phones that should open their connections themselves but found no adapter free. */
+function withoutAdapter() {
+  const alive = phones.filter((phone) => phone.online);
+  const taken = alive.filter((phone) => phone.online.way === "direct").length;
+  if (taken < host.adapters) return 0;
+  return alive.filter(({ online, settings }) => online.way === "windows" && settings.direct).length;
+}
+
+function renderAdapters() {
+  const { adapters, adapters_next: next, adapters_work: work, adapters_error: error } = host;
+  const short = withoutAdapter();
+  const word = work === "adding" ? "Добавляю сетевые адаптеры. Windows спросит разрешение."
+    : work ? "Добавлю сетевые адаптеры, когда остановите телефоны с Wi-Fi напрямую и закончатся начатые дела."
+    : error ? `Адаптеры не добавлены. ${translate(error)}`
+    : short && adapters ? `Не хватает сетевых адаптеров: заняты все ${adapters}, без своего ${short} ${plural(short, "телефон", "телефона", "телефонов")}.`
+    : adapters < FIRST_ADAPTERS ? `Сетевых адаптеров ${adapters} из ${FIRST_ADAPTERS}.`
+    : "";
+  dom.adapters.hidden = !word;
+  setText(dom["adapters-word"], word);
+  dom["adapters-word"].classList.toggle("low", !work);
+  dom["adapters-add"].hidden = Boolean(work) || !next;
+}
+
+/** Whether it has begun. */
+async function addAdapters() {
+  dom["adapters-add"].disabled = true;
+  try {
+    await api("POST", "/v1/adapters");
+    Object.assign(host, { adapters_work: "waiting", adapters_error: null });
+    hostAsked = 0;
+    render();
+    return true;
+  } catch (error) {
+    notify("error", "Адаптеры не добавлены", "", error.message);
+    return false;
+  } finally {
+    dom["adapters-add"].disabled = false;
+  }
+}
+dom["adapters-add"].onclick = addAdapters;
+
+let offered = false;
+
+/** Once on a computer, before anything else is done. */
+async function offerAdapters() {
+  if (offered || !host.adapters_offer || document.querySelector("dialog[open]")) return;
+  offered = true;
+  const agreed = await confirmed("Создать сетевые адаптеры?", [
+    `Они нужны для правильной эмуляции сети: соединения будет открывать сам Android. Без них сайты видят TCP-отпечаток Windows.`,
+    `В Windows появятся драйвер OpenVPN и адаптеры, всего ${FIRST_ADAPTERS}. Нужны права администратора: Windows спросит разрешение.`,
+  ], "Да, создать", { refusal: "Нет", harmless: true });
+  if (agreed) {
+    await addAdapters();
+    return;
+  }
+  api("POST", "/v1/adapters", { json: { add: false } }).catch((error) => notify("error", "Не удалось запомнить ответ", "", error.message));
+}
+
+const overviewSeen = () => !selected && section === "overview" && !document.hidden;
+
+let host = null;
+let hostAsked = 0;
+
+async function askHost() {
+  // Elsewhere only the numbers at the side need it.
+  if (document.hidden || Date.now() - hostAsked < (overviewSeen() ? 1200 : 4000)) return;
+  hostAsked = Infinity; // one question at a time
+  try {
+    host = await api("GET", "/v1/host", { signal: AbortSignal.timeout(10000) });
+    render();
+    finishFixing();
+    offerAdapters();
+  } catch {
+    // The list reports a lost connection, and old numbers are better than none.
+  } finally {
+    hostAsked = Date.now();
+  }
+}
+
+/** Polling comes every second and a half, so a picture is about three seconds old. */
+const PICTURE_MS = 2800;
+let picturesAsked = 0;
+
+function takePictures() {
+  if (!overviewSeen()) return;
+  const due = phones
+    // One that is saving its state would only keep the others waiting.
+    .filter((phone) => phone.state === "running" && !busyText(phone))
+    .map((phone) => [phone.name, cards.get(phone.name)])
+    .filter(([, card]) => !card.asking && Date.now() - card.asked >= PICTURE_MS)
+    .sort(([, a], [, b]) => a.asked - b.asked);
+  for (const [name, card] of due.slice(0, 2 - picturesAsked)) takePicture(name, card);
+}
+
+async function takePicture(name, card) {
+  picturesAsked += 1;
+  card.asking = true;
+  card.asked = Date.now();
+  if (card.picture.hidden) setText(card.hint, "жду картинку");
+  try {
+    const answer = await request("GET", phonePath(name, "/screen.png?size=320"), { signal: AbortSignal.timeout(10000) });
+    const url = URL.createObjectURL(await answer.blob());
+    card.picture.src = url;
+    await card.picture.decode().finally(() => URL.revokeObjectURL(url));
+    card.picture.hidden = false;
+    card.picture.classList.remove("stale");
+  } catch {
+    card.picture.classList.add("stale");
+    setText(card.hint, "нет картинки");
+  }
+  picturesAsked -= 1;
+  card.asking = false;
+  if (overviewSeen()) renderOverview();
+}
+
+function forgetPicture(card) {
+  if (card.picture.hidden) return;
+  card.picture.hidden = true;
+  card.picture.removeAttribute("src");
+  card.asked = 0;
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    // A phone that moves costs a core or two only to be shown.
+    closeLive();
+    return;
+  }
+  if (live.phone) openLive();
+  refresh();
+});
+
+/* ---------- Several phones at once ---------- */
+
+const groupButtons = dom.group.querySelectorAll("[data-action]");
+const fitting = (action) => phones.filter((phone) => chosen.has(phone.name) && can(action, phone)).map((phone) => phone.name);
+
+dom.all.onchange = () => {
+  if (dom.all.checked) for (const phone of wantedPhones()) chosen.add(phone.name);
+  else chosen.clear();
+  render();
+};
+dom.unpick.onclick = () => {
+  chosen.clear();
+  dom.all.focus();
+  render();
+};
+
+const GROUP = {
+  start: (names) => names.forEach((name) => startPhone(name)),
+  restart: (names) => names.forEach((name) => restartPhone(name, { cold: true })),
+  stop: (names) => names.forEach((name) => run("stop", name)),
+  install: pickApps,
+  delete: deletePhones,
+};
+for (const button of groupButtons) {
+  button.onclick = () => GROUP[button.dataset.action](fitting(button.dataset.action));
+}
+
+/* ---------- Menu of a phone ---------- */
+
+/* One menu serves the open phone and all cards. */
+let menuName = null;
+let menuButton = null;
+
+function offerMenu(button, name) {
+  if (menuButton) menuButton.style.anchorName = "";
+  menuButton = button;
+  menuButton.style.anchorName = "--more";
+  menuName = name;
+  renderMenu();
+}
+dom.more.addEventListener("click", () => offerMenu(dom.more, selected));
+
+function renderMenu() {
+  if (!menuName) return;
+  const phone = find(menuName);
+  if (!phone) {
+    dom.menu.hidePopover();
+    menuName = null;
+    return;
+  }
+  const busy = busyText(phone);
+  // For a running phone the window for a copy tells what to do.
+  dom["copy-open"].disabled = !can("copy", phone) && !can("stop", phone);
+  const on = phone.state === "running";
+  dom.cold.disabled = !can("start", phone) && !can("restart", phone);
+  setText(dom.cold, on ? "Перезагрузить" : "Холодный запуск");
+  const { proxy, spare_proxy, root: rooted } = phone.settings;
+  dom.otherwise.disabled = dom.cold.disabled;
+  setText(dom.otherwise, `${on ? "Перезагрузить" : "Запустить"} ${proxy ? "без прокси" : "через прокси"}${proxy || spare_proxy ? "" : "…"}`);
+  dom.rooted.disabled = !can("start", phone) && !can("install", phone);
+  if (on) setText(dom.rooted, rooted ? "Выключить root" : "Включить root");
+  else setText(dom.rooted, rooted ? "Запустить без root" : "Запустить с root");
+  dom.renew.disabled = !can("renew", phone);
+  dom.reset.disabled = !can("reset", phone);
+  dom.delete.disabled = !can("delete", phone);
+  dom["menu-hint"].hidden = !busy && !isAlive(phone);
+  setText(dom["menu-hint"], busy ? `Подождите: ${busy}.` : "Остальное доступно, когда телефон выключен.");
+}
+
+function menuItem(button, work) {
+  button.onclick = () => {
+    dom.menu.hidePopover();
+    work(menuName);
+  };
+}
+
+menuItem(dom.cold, (name) => (isOff(find(name)) ? startPhone : restartPhone)(name, { cold: true }));
+menuItem(dom.otherwise, async (name) => {
+  const { proxy, spare_proxy } = find(name).settings;
+  if (!proxy && !spare_proxy) {
+    show(name);
+    showPane("net");
+    dom["proxy-on"].click();
+    dom["proxy-address"].focus();
+    return;
+  }
+  if (selected === name) drafts.delete(dom.proxy);
+  if (await patch(name, { use_proxy: !proxy })) (isOff(find(name)) ? startPhone : restartPhone)(name);
+});
+menuItem(dom.rooted, (name) => {
+  const phone = find(name);
+  const root = !phone.settings.root;
+  if (isOff(phone)) startPhone(name, { root });
+  else patch(name, { root });
+});
+menuItem(dom["copy-open"], offerCopy);
+menuItem(dom.delete, (name) => deletePhones([name]));
+menuItem(dom.renew, async (name) => {
+  const agreed = await confirmed(`Новые идентификаторы для ${name}?`, [
+    "Приложения увидят другой телефон: сменятся ANDROID_ID, номер телефона и серийный номер.",
+    "Приложения, их данные, файлы и аккаунты останутся. В некоторые приложения может понадобиться войти заново.",
+    "Это займёт 1–2 минуты. Вернуть прежние идентификаторы нельзя.",
+  ], "Сменить");
+  if (agreed) run("renew", name);
+});
+menuItem(dom.reset, async (name) => {
+  const agreed = await confirmed(`Сбросить ${name}?`, [
+    "Пропадут все установленные приложения и их данные, файлы, аккаунты и настройки Android.",
+    "Батарея, сеть, движение, поворот, место, маршрут, камера, язык и часовой пояс вернутся к исходным для этой модели.",
+    "Останутся имя, модель, версия Android и объём памяти. Подготовка займёт несколько минут. Отменить сброс нельзя.",
+  ], "Сбросить");
+  if (agreed) run("reset", name);
+});
+
+async function deletePhones(names) {
+  const [title, first] = names.length === 1
+    ? [`Удалить ${names[0]}?`, "Телефон исчезнет с диска целиком"]
+    : [`Удалить телефоны: ${names.length}?`, `${names.join(", ")}: исчезнут с диска целиком`];
+  const agreed = await confirmed(title, [
+    `${first}: приложения и их данные, файлы, аккаунты, сохранённое состояние, настройки, маршрут и картинки камеры.`,
+    "Вернуть нельзя. Другие телефоны не изменятся.",
+  ], "Удалить");
+  // Some may have been started meanwhile.
+  if (agreed) for (const name of names) if (can("delete", find(name))) run("delete", name);
+}
+
+function confirmed(title, paragraphs, action, { refusal = "Отмена", harmless = false } = {}) {
+  dom["confirm-title"].textContent = title;
+  dom["confirm-text"].replaceChildren(...paragraphs.map((text) => element("p", "", text)));
+  dom["confirm-go"].textContent = action;
+  dom["confirm-no"].textContent = refusal;
+  dom["confirm-go"].classList.toggle("harmless", harmless);
+  dom.confirm.returnValue = "";
+  dom.confirm.showModal();
+  return new Promise((resolve) => {
+    dom.confirm.addEventListener("close", () => resolve(dom.confirm.returnValue === "yes"), { once: true });
+  });
+}
+
+/* ---------- New phone ---------- */
+
+/** A window with a form has asked the server and waits for the answer. */
+let sending = false;
+const NAME_LENGTH = 31;
+const NAME_RULE = "Строчные латинские буквы, цифры и дефис, до 31 знака.";
+let profiles = [];
+let images = [];
+/** The name was typed, so it must not be replaced by a suggestion. */
+let nameTyped = false;
+
+function option(value, text) {
+  const node = element("option", "", text);
+  node.value = value;
+  return node;
+}
+
+function showError(place, text) {
+  place.hidden = !text;
+  place.textContent = text;
+}
+
+/**
+ * The wanted name if one free name is enough, otherwise work-1, work-2 and so on without those taken.
+ * The number of a model is no such number: redmi-12 is followed by redmi-12-2.
+ */
+function freeNames(wanted, count, isModel = false) {
+  if (count === 1 && !find(wanted)) return [wanted];
+  const [, base, number] = isModel ? ["", wanted] : /^(.*?)(?:-(\d{1,6}))?$/.exec(wanted);
+  const names = [];
+  for (let next = Number(number ?? (count > 1 ? 1 : 2)); names.length < count; next += 1) {
+    if (!find(`${base}-${next}`)) names.push(`${base}-${next}`);
+  }
+  return names;
+}
+
+const wantedProfile = () => profiles.find(({ id }) => id === dom["new-profile"].value);
+
+/** A name after the model, with room for a number. */
+const modelName = () => dom["new-profile"].value.slice(0, NAME_LENGTH - 3).replace(/-+$/, "");
+
+function plannedNames() {
+  const count = dom["new-count"].validity.valid ? Number(dom["new-count"].value) : 1;
+  if (nameTyped && count === 1) return [dom["new-name"].value];
+  return nameTyped ? freeNames(dom["new-name"].value, count) : freeNames(modelName(), count, true);
+}
+
+function showPlan() {
+  if (sending || !dom["new-profile"].value) return;
+  const names = plannedNames();
+  if (!nameTyped) dom["new-name"].value = names.length > 1 ? modelName() : names[0];
+  const several = dom["new-number"].disabled = names.length > 1;
+  setText(dom["number-hint"], several ? "У нескольких телефонов номера будут случайные, у каждого свой."
+    : "Его увидят приложения с разрешением. Настоящие звонки и SMS на него не придут.");
+  setText(dom["new-proxy-hint"], several ? "Один на всех или свой для каждого телефона, по одному на строку."
+    : "Например socks5://логин:пароль@хост:порт. Язык, время и место телефон возьмёт по нему.");
+  setText(dom["new-names"], names.length > 1 && dom["new-name"].value ? `Получатся: ${names.join(", ")}.` : NAME_RULE);
+}
+dom["new-name"].oninput = () => {
+  nameTyped = true;
+  replan();
+};
+dom["new-count"].oninput = replan;
+
+const wantedProxies = () => dom["new-proxy"].value.split("\n").map((line) => line.trim()).filter(Boolean);
+dom["new-proxy"].oninput = () => {
+  dom["new-proxy"].rows = Math.min(4, dom["new-proxy"].value.split("\n").length);
+  dom["new-saving-row"].hidden = !wantedProxies().length;
+  setText(dom["new-saves"], describeSaving(dom["new-saving"].checked));
+  replan();
+};
+dom["new-saving"].onchange = dom["new-proxy"].oninput;
+
+function replan() {
+  // Without an image of Android the complaint is not about the name.
+  if (dom["new-android"].value) showError(dom["create-error"], "");
+  showPlan();
+}
+
+/** Installed versions from the first one that the real phone had; newer ones than it ever got are fine too. */
+function listVersions() {
+  const real = wantedProfile().android;
+  const first = Math.min(...real);
+  const versions = images.filter(({ android, installed }) => installed && android >= first)
+    .map(({ android }) => android).sort((a, b) => b - a);
+  dom["new-android"].replaceChildren(...versions.map((android) =>
+    option(android, real.includes(android) ? String(android) : `${android} (не получал)`)));
+  dom["new-android"].value = versions.find((android) => real.includes(android)) ?? versions[0] ?? "";
+  dom["create-go"].disabled = !versions.length;
+  showError(dom["create-error"], versions.length ? "" : `Этой модели нужен Android ${first} или новее, а такой образ не установлен.`);
+  showVersion();
+  showPlan();
+}
+dom["new-profile"].onchange = listVersions;
+
+function showVersion() {
+  const { model, android } = wantedProfile();
+  const wanted = Number(dom["new-android"].value);
+  dom["android-hint"].hidden = !wanted || android.includes(wanted);
+  setText(dom["android-hint"], `Настоящий ${model} не получал Android ${wanted}, последняя версия у него ${Math.max(...android)}.`);
+}
+dom["new-android"].onchange = showVersion;
+
+async function offerPhone(model) {
+  showError(dom["create-error"], "");
+  dom["android-hint"].hidden = true;
+  dom.create.reset();
+  nameTyped = false;
+  dom["create-go"].disabled = true;
+  dom.creator.showModal();
+  try {
+    [profiles, images] = await Promise.all([api("GET", "/v1/profiles"), api("GET", "/v1/images")]);
+  } catch (error) {
+    showError(dom["create-error"], `Не удалось получить список моделей: ${error.message}`);
+    return;
+  }
+  dom["new-profile"].replaceChildren(...profiles.map((profile) =>
+    option(profile.id, `${profile.manufacturer} ${profile.model} (${profile.id})`)));
+  if (profiles.some(({ id }) => id === model)) dom["new-profile"].value = model;
+  listVersions();
+  if (document.activeElement === dom["new-name"]) dom["new-name"].select();
+}
+dom.new.onclick = () => offerPhone("pixel8");
+dom["create-cancel"].onclick = () => dom.creator.close();
+
+dom.create.onsubmit = async (event) => {
+  event.preventDefault();
+  const names = plannedNames();
+  if (names.some((name) => name.length > NAME_LENGTH)) {
+    showError(dom["create-error"], `Вместе с номером имя длиннее ${NAME_LENGTH} знака, сократите его.`);
+    return;
+  }
+  if (names.some(find)) {
+    showError(dom["create-error"], "Телефон с таким именем уже есть.");
+    return;
+  }
+  const number = dom["new-number"].disabled ? "" : dom["new-number"].value.replace(/[\s()-]/g, "");
+  if (number && !/^\+?\d{3,15}$/.test(number)) {
+    showError(dom["create-error"], "В номере телефона должно быть от 3 до 15 цифр, впереди можно поставить +.");
+    return;
+  }
+  const proxies = wantedProxies();
+  if (proxies.length > 1 && proxies.length !== names.length) {
+    showError(dom["create-error"], `Телефонов ${names.length}, а прокси ${proxies.length}. Нужен один на всех или по одному на каждый.`);
+    return;
+  }
+  const { id, model, width, height } = wantedProfile();
+  const [android, ram_mb] = [Number(dom["new-android"].value), Number(dom["new-ram"].value)];
+  const cores = Number(dom["new-cores"].value);
+  const phone = { model, android, ram_mb, cores, width, height };
+  const startAfter = dom["new-start"].checked;
+  sending = dom["create-go"].disabled = true;
+  const refusals = [];
+  // One after another, so that they wait for their turn in this order.
+  for (const [index, name] of names.entries()) {
+    const proxy = proxies[index] ?? proxies[0];
+    const json = { name, profile: id, android, ram_mb, cores, number: number || undefined, proxy, save_traffic: dom["new-saving"].checked };
+    const refusal = await ask("create", name, { json, phone, startAfter });
+    if (refusal) refusals.push([name, refusal]);
+  }
+  sending = dom["create-go"].disabled = false;
+  if (refusals.length === names.length && dom.creator.open) {
+    showError(dom["create-error"], `Не удалось создать ${names[0]}. ${refusals[0][1]}`);
+    return;
+  }
+  for (const [name, refusal] of refusals) notify("error", ACTIONS.create.failed, name, refusal);
+  dom.creator.close();
+  showNew(names[0]);
+};
+
+function showNew(name) {
+  showEveryone();
+  show(null);
+  cards.get(name)?.item.scrollIntoView({ block: "nearest" });
+}
+
+/* ---------- Copy ---------- */
+
+let copyFrom = "";
+
+function offerCopy(name) {
+  copyFrom = name;
+  dom["copier-title"].textContent = `Копия телефона ${name}`;
+  dom["copy-name"].value = freeNames(name, 1)[0].slice(0, NAME_LENGTH);
+  dom["copy-own"].checked = true;
+  showError(dom["copy-error"], "");
+  showCopy();
+  dom.copier.showModal();
+  dom["copy-name"].select();
+}
+
+function showCopy() {
+  const source = find(copyFrom);
+  if (!source) {
+    dom.copier.close();
+    return;
+  }
+  const ready = can("copy", source);
+  const busy = busyText(source);
+  dom["copy-go"].disabled = !ready || sending;
+  dom["copy-wait"].hidden = ready;
+  dom["copy-stop"].hidden = !can("stop", source);
+  setText(dom["copy-reason"], busy
+    ? `Подождите, ${copyFrom} занят: ${busy}.`
+    : `${copyFrom} сейчас работает. Копию можно сделать только с выключенного телефона.`);
+}
+dom["copy-stop"].onclick = () => run("stop", copyFrom);
+dom["copy-cancel"].onclick = () => dom.copier.close();
+
+dom.copy.onsubmit = async (event) => {
+  event.preventDefault();
+  const name = dom["copy-name"].value;
+  const { model, android, ram_mb, cores, width, height } = find(copyFrom);
+  if (find(name)) {
+    showError(dom["copy-error"], "Телефон с таким именем уже есть.");
+    return;
+  }
+  sending = true;
+  const json = { name, same: !dom["copy-own"].checked };
+  const refusal = await ask("copy", name, { source: copyFrom, json, phone: { model, android, ram_mb, cores, width, height } });
+  sending = false;
+  if (refusal && dom.copier.open) {
+    showError(dom["copy-error"], refusal);
+    showCopy();
+    return;
+  }
+  if (refusal) notify("error", ACTIONS.copy.failed, name, refusal);
+  dom.copier.close();
+  if (!refusal) showNew(name);
+};
+
+/* ---------- Models ---------- */
+
+const profilePath = (id) => `/v1/profiles/${encodeURIComponent(id)}`;
+const fullName = ({ manufacturer, model }) => `${manufacturer} ${model}`;
+
+/** What is known of a model -> its row. A row that says the same stays, it may be under the mouse. */
+const profileRows = new Map();
+
+async function loadProfiles() {
+  profiles = await api("GET", "/v1/profiles");
+  keepItems(profileRows, dom.profiles, profiles.map((profile) => JSON.stringify(profile)), (known) => ({ item: profileRow(JSON.parse(known)) }));
+}
+
+function profileRow(profile) {
+  const { id, android, width, height, own } = profile;
+  const row = element("tr");
+  const [name, work] = [element("td"), element("td")];
+  const title = element("b", "", fullName(profile));
+  title.id = `model-${id}`;
+  name.append(title);
+  if (own) name.append(element("span", "tag", "своя"));
+  name.append(element("div", "muted", id));
+  const use = element("button", "", "Создать телефон");
+  use.setAttribute("aria-describedby", `model-${id}`);
+  use.onclick = () => offerPhone(id);
+  const buttons = element("div", "buttons");
+  buttons.append(use);
+  if (own) {
+    const save = iconButton("save", `Сохранить в файл: ${id}`);
+    const drop = iconButton("bin", `Удалить модель: ${id}`, "danger");
+    save.dataset.work = "save";
+    drop.dataset.work = "delete";
+    save.onclick = () => withModels(`Не удалось сохранить ${id}`, async () => {
+      download(await (await request("GET", profilePath(id))).blob(), `${id}.toml`);
+    });
+    drop.onclick = () => deleteProfile(profile);
+    buttons.prepend(save, drop);
+  }
+  work.append(buttons);
+  row.append(name, element("td", "", `${width}×${height}`), element("td", "", android.join(", ")), work);
+  return row;
+}
+
+/** Its outcome is told next to the models: messages of the page lie under an open window. */
+async function withModels(failure, work) {
+  let words, trouble;
+  try {
+    words = await work();
+  } catch (error) {
+    trouble = `${failure}. ${error.message}`;
+  }
+  dom["models-word"].classList.toggle("error", Boolean(trouble));
+  showError(dom["models-word"], trouble ?? words ?? "");
+}
+
+dom["models-open"].onclick = () => {
+  showError(dom["models-word"], "");
+  go("models");
+  withModels("Не удалось получить список моделей", loadProfiles);
+};
+
+dom["model-load"].onclick = () => dom["model-file"].click();
+dom["model-file"].onchange = () => {
+  const [file] = dom["model-file"].files;
+  if (!file) return;
+  clearFile(dom["model-file"]);
+  withModels(`Не удалось загрузить ${file.name}`, async () => {
+    const made = await api("POST", "/v1/profiles", { body: file });
+    const again = profiles.some(({ id }) => id === made.id);
+    await loadProfiles();
+    const known = /\.json$/i.test(file.name) ? "Дополнена" : "Заменена";
+    return `${again ? known : "Добавлена"} модель ${fullName(made)}, ${made.id}.`;
+  });
+};
+
+async function deleteProfile(profile) {
+  const agreed = await confirmed(`Удалить модель ${fullName(profile)}?`, [
+    "Телефоны, уже созданные по ней, останутся и будут работать.",
+    "Чтобы вернуть модель, её придётся снять с телефона ещё раз или загрузить из сохранённого файла.",
+  ], "Удалить");
+  if (!agreed) return;
+  await withModels(`Не удалось удалить ${profile.id}`, async () => {
+    await api("DELETE", profilePath(profile.id));
+    await loadProfiles();
+    return `Удалена модель ${fullName(profile)}, ${profile.id}.`;
+  });
+  // The button that was pressed is gone.
+  if (document.activeElement === document.body) dom.shelf.focus();
+}
+
+/* ---------- Models from real phones ---------- */
+
+const DEVICES_MS = 2000;
+const DEVICE_STATES = {
+  ready: "Подключён",
+  unauthorized: "Разрешите отладку на экране телефона",
+  offline: "Не отвечает. Переподключите кабель",
+};
+let devices = [];
+let devicesTrouble = "";
+let devicesTimer = 0;
+const deviceRows = new Map();
+/** Serial number of the phone that is being read. */
+let collecting = "";
+let collectedId = "";
+
+dom["collect-open"].onclick = () => {
+  devices = [];
+  devicesTrouble = "Ищу телефоны…";
+  dom.collected.hidden = true;
+  showError(dom["collect-error"], "");
+  renderDevices();
+  dom.collector.showModal();
+  watchDevices();
+};
+
+async function watchDevices() {
+  try {
+    devices = await api("GET", "/v1/devices", { signal: AbortSignal.timeout(10000) });
+    devicesTrouble = "";
+  } catch (error) {
+    devicesTrouble = `Не удалось получить список телефонов: ${error.message}`;
+  }
+  // The window may have been closed and opened again meanwhile.
+  clearTimeout(devicesTimer);
+  if (!dom.collector.open) return;
+  devicesTimer = setTimeout(watchDevices, DEVICES_MS);
+  renderDevices();
+}
+dom.collector.addEventListener("close", () => clearTimeout(devicesTimer));
+
+function deviceRow(serial) {
+  const item = element("li");
+  const [text, button] = [element("p"), element("button", "main", "Снять")];
+  const [name, state] = [element("b"), element("span", "muted")];
+  name.id = `device-${serial}`;
+  button.setAttribute("aria-describedby", name.id);
+  button.onclick = () => collect(serial);
+  text.append(name, element("br"), state);
+  item.append(text, button);
+  return { item, name, state, button };
+}
+
+function renderDevices() {
+  keepItems(deviceRows, dom.devices, devices.map(({ serial }) => serial), deviceRow);
+  for (const { serial, model, state } of devices) {
+    const row = deviceRows.get(serial);
+    const alone = devices.filter((other) => other.model === model).length === 1;
+    setText(row.name, model && alone ? model : `${model || "Телефон"}, ${serial}`);
+    setText(row.state, serial === collecting ? "Читаю описание модели…" : DEVICE_STATES[state] ?? state);
+    row.button.hidden = state !== "ready";
+    row.button.disabled = Boolean(collecting);
+  }
+  dom["no-devices"].hidden = devices.length > 0 && !devicesTrouble;
+  setText(dom["no-devices"], devicesTrouble
+    || "Пока ни одного. Если телефон подключён, но здесь не появляется, попробуйте другой кабель: некоторые только заряжают. Иногда нужен USB-драйвер от производителя телефона.");
+}
+
+async function collect(serial) {
+  collecting = serial;
+  dom.collected.hidden = true;
+  showError(dom["collect-error"], "");
+  renderDevices();
+  let made;
+  try {
+    made = await api("POST", `/v1/devices/${encodeURIComponent(serial)}/collect`);
+  } catch (error) {
+    showError(dom["collect-error"], `Не удалось снять модель. ${error.message}`);
+  }
+  collecting = "";
+  renderDevices();
+  if (!made) {
+    deviceRows.get(serial)?.button.focus();
+    dom["collect-error"].scrollIntoView({ block: "nearest" });
+    return;
+  }
+  const again = profiles.some(({ id }) => id === made.id);
+  collectedId = made.id;
+  setText(dom["collected-name"], `${again ? "Модель обновлена" : "Модель снята"}: ${fullName(made)}`);
+  setText(dom["collected-about"], `${made.id}, экран ${made.width}×${made.height}, Android ${made.android.join(", ")}`);
+  dom.collected.hidden = false;
+  dom["collected-use"].focus();
+  withModels("Не удалось получить список моделей", loadProfiles);
+}
+dom["collected-use"].onclick = () => {
+  dom.collector.close();
+  offerPhone(collectedId);
+};
+
+/* ---------- API for scripts ---------- */
+
+const EXAMPLES = {
+  powershell: `$api = "${location.origin}/v1"
+$key = (Get-Content "$env:LOCALAPPDATA\\litedroid\\api-token" -Raw).Trim()
+$ErrorActionPreference = "Stop"
+
+function Call($method, $path, $body = @{}) {
+    $ask = @{ Uri = "$api$path"; Method = $method; TimeoutSec = 900 }
+    $ask.Headers = @{ Authorization = "Bearer $key" }
+    if ($method -eq "Post") { $ask.Body = ConvertTo-Json $body }
+    Invoke-RestMethod @ask
+}
+
+# Создать (несколько минут), запустить, остановить, удалить
+Call Post "/phones" @{ name = "api-test"; profile = "pixel8" }
+Call Post "/phones/api-test/start"
+Call Post "/phones/api-test/stop"
+Call Delete "/phones/api-test"
+`,
+  python: `import json, os, urllib.request
+
+key = open(os.path.expandvars(r"%LOCALAPPDATA%\\litedroid\\api-token")).read().strip()
+
+def call(method, path, body=None):
+    data = json.dumps(body).encode() if body else None
+    headers = {"Authorization": "Bearer " + key}
+    request = urllib.request.Request("${location.origin}/v1" + path, data, headers, method=method)
+    with urllib.request.urlopen(request) as answer:
+        return json.load(answer)
+
+# Создать (несколько минут), запустить, остановить, удалить
+call("POST", "/phones", {"name": "api-test", "profile": "pixel8"})
+call("POST", "/phones/api-test/start")
+call("POST", "/phones/api-test/stop")
+call("DELETE", "/phones/api-test")
+`,
+};
+dom.address.textContent = location.origin;
+for (const [id, text] of Object.entries(EXAMPLES)) dom[id].textContent = text;
+dom["api-open"].onclick = () => go("api-help");
+
+for (const button of document.querySelectorAll("[data-copy]")) {
+  const { copy, what } = button.dataset;
+  const say = (words, picture) => {
+    button.replaceChildren(icon(picture));
+    button.title = words;
+    button.setAttribute("aria-label", words);
+  };
+  const usual = () => say(`Скопировать ${what}`, "copy");
+  usual();
+  button.onclick = async () => {
+    const copied = await toClipboard(copy === "key" ? token : dom[copy].textContent);
+    say(copied ? "Скопировано" : "Не вышло", copied ? "done" : "close");
+    setTimeout(usual, 1500);
+  };
+}
+
+async function toClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Not allowed here; the old way needs a field with the text.
+    const field = element("textarea", "", text);
+    document.body.append(field);
+    field.select();
+    const copied = document.execCommand("copy");
+    field.remove();
+    return copied;
+  }
+}
+
+/* ---------- Settings ---------- */
+
+/** Forms with typing that has not been sent; polling leaves them alone. */
+const drafts = new Set();
+const revisions = new WeakMap();
+const settingsForms = ["battery", "network", "direct", "proxy", "motion", "place", "locale", "root"].map((id) => dom[id]);
+
+const countries = new Intl.DisplayNames("ru", { type: "region" });
+function countryName(code) {
+  try {
+    return countries.of(code);
+  } catch {
+    return code; // not a country
+  }
+}
+/** Where a proxy ends. The words come through the proxy, so they are only shown as text. */
+function describeExit({ ip, place, language }) {
+  const where = place ? [countryName(place.country), place.city, place.timezone] : ["место неизвестно"];
+  return [ip, ...where, language].filter(Boolean).join(", ");
+}
+
+const PROXY_HINT = "Через него пойдёт всё, что отправляет телефон. Если прокси не работает, телефон не запустится.";
+const describeSaving = (on) => on
+  ? "Программы Google не качают в фоне, приложения видят платную сеть."
+  : "Google качает через прокси, как на обычном телефоне: на новом телефоне это сотни мегабайт.";
+
+function fill(field, value, force) {
+  if (field.value !== value && (force || field !== document.activeElement)) field.value = value;
+}
+
+const FILL = {
+  battery({ battery }, force) {
+    // One that lives by itself is known only while the phone runs.
+    const now = battery ?? current().online?.battery;
+    fill(dom.level, String(now?.level ?? 50), force);
+    dom.charging.checked = now?.charging ?? false;
+    dom["battery-lives"].checked = !battery;
+    setText(dom["level-text"], now ? `${now.level} %` : "");
+  },
+  network({ network }, force) {
+    fill(dom["network-kind"], network ?? "", force);
+  },
+  direct({ direct, proxy }) {
+    dom["direct-on"].checked = direct;
+    // Off is always possible; on needs the adapters.
+    const missing = host?.adapters === 0;
+    dom["direct-on"].disabled = missing && !direct;
+    setText(dom["direct-hint"], missing
+      ? "Сначала добавьте сетевые адаптеры в Windows: кнопка слева внизу."
+      : proxy
+        ? "Подействует, когда телефон работает без прокси."
+        : "Соединения открывает сам Android, и сайты видят телефон, а не Windows. Действует после перезагрузки, она займёт около полминуты.");
+  },
+  proxy({ proxy, spare_proxy }, force) {
+    const known = proxy ?? spare_proxy;
+    fill(dom["proxy-address"], known?.address ?? "", force);
+    dom["proxy-follow"].checked = known?.follow ?? true;
+    dom["proxy-saving"].checked = known?.saving ?? true;
+    dom[proxy ? "proxy-on" : "proxy-off"].checked = true;
+  },
+  motion({ motion }, force) {
+    fill(dom["motion-kind"], motion ?? "still", force);
+  },
+  place({ place }, force) {
+    for (const key of ["latitude", "longitude", "speed", "bearing"]) {
+      fill(dom[key], place ? String(place[key] ?? 0) : "", force);
+    }
+  },
+  locale({ language, timezone }, force) {
+    fill(dom.language, language ?? "", force);
+    fill(dom.timezone, timezone ?? "", force);
+  },
+  root({ root }) {
+    dom["root-on"].checked = root ?? false;
+  },
+};
+
+function complain(field, text) {
+  field.setCustomValidity(text);
+  field.reportValidity();
+  return null;
+}
+
+function decimal(field, name, low, high, whenEmpty = NaN) {
+  const text = field.value.trim().replace(",", ".");
+  const value = text === "" ? whenEmpty : Number(text);
+  if (value >= low && value <= high) return value;
+  complain(field, high === Infinity ? `${name}: число не меньше ${low}` : `${name}: число от ${low} до ${high}`);
+  return null;
+}
+
+/* What a form asks for, or null if there is nothing right to send. */
+const READ = {
+  battery: () => ({
+    battery: dom["battery-lives"].checked ? "auto" : { level: Number(dom.level.value), charging: dom.charging.checked },
+  }),
+  network: () => ({ network: dom["network-kind"].value }),
+  direct: () => ({ direct: dom["direct-on"].checked }),
+  proxy() {
+    const now = current().settings.proxy;
+    if (!dom["proxy-on"].checked) return now ? { use_proxy: false } : {};
+    const proxy = dom["proxy-address"].value.trim();
+    if (!proxy) return complain(dom["proxy-address"], "Вставьте адрес прокси");
+    const [follow_proxy, save_traffic] = [dom["proxy-follow"].checked, dom["proxy-saving"].checked];
+    const same = proxy === now?.address && follow_proxy === now.follow && save_traffic === now.saving;
+    return same ? {} : { proxy, follow_proxy, save_traffic };
+  },
+  motion: () => ({ motion: dom["motion-kind"].value }),
+  root: () => ({ root: dom["root-on"].checked }),
+  place() {
+    const latitude = decimal(dom.latitude, "Широта", -90, 90);
+    const longitude = latitude === null ? null : decimal(dom.longitude, "Долгота", -180, 180);
+    const speed = longitude === null ? null : decimal(dom.speed, "Скорость", 0, Infinity, 0);
+    const bearing = speed === null ? null : decimal(dom.bearing, "Направление", 0, 360, 0);
+    if (bearing === null) return null;
+    // Not shown in the panel, so at least not lost.
+    const altitude = current().settings.place?.altitude ?? 0;
+    return { place: { latitude, longitude, altitude, speed, bearing } };
+  },
+  locale() {
+    const { settings } = current();
+    const language = dom.language.value.trim();
+    const timezone = dom.timezone.value.trim();
+    const change = {};
+    if (language && language !== settings.language) {
+      try {
+        Intl.getCanonicalLocales(language);
+      } catch {
+        return complain(dom.language, "Напишите язык и страну, например uk-UA");
+      }
+      change.language = language;
+    }
+    if (timezone && timezone !== settings.timezone) change.timezone = timezone;
+    return change;
+  },
+};
+
+function fillPanel(settings) {
+  for (const form of settingsForms) {
+    const draft = drafts.has(form);
+    if (!draft) FILL[form.id](settings, false);
+    const undo = form.querySelector("[type=reset]");
+    if (undo) undo.hidden = !draft;
+  }
+  // Always one line: a line that comes and goes would move the buttons under the mouse.
+  setText(dom["on-route"], settings.on_route ? "идёт" : "не идёт");
+  // The server keeps the file under a name of its own, which says nothing.
+  setText(dom.picture, `Показывает: ${settings.picture ? "свой файл" : "комната эмулятора"}`);
+  dom.room.disabled = !settings.picture;
+}
+
+/**
+ * How the phone goes to the network is chosen where it matters: next to the
+ * start button of a phone that is off, else among the settings.
+ */
+function renderProxy() {
+  const phone = current();
+  const { proxy, spare_proxy } = phone.settings;
+  const off = can("start", phone);
+  const place = dom[off ? "launch" : "proxy-home"];
+  if (dom.proxy.parentElement !== place) place.append(dom.proxy);
+  dom.launch.hidden = !off;
+
+  const on = dom["proxy-on"].checked;
+  const draft = drafts.has(dom.proxy);
+  setText(dom["proxy-title"], off ? "Запуск" : "Прокси");
+  dom["proxy-now"].hidden = !phone.online;
+  if (phone.online) {
+    const exit = phone.online.outdated ? null : proxy?.exit;
+    setText(dom["proxy-now"], phone.online.way !== "proxy" ? "Сейчас работает без прокси."
+      : exit ? `Сейчас работает через прокси: ${describeExit(exit)}.` : "Сейчас работает через прокси.");
+  }
+  dom["proxy-parts"].hidden = dom["proxy-check"].hidden = !on;
+  const known = proxy ?? spare_proxy;
+  const same = known?.exit && dom["proxy-address"].value.trim() === known.address;
+  setText(dom["proxy-hint"], off && same ? `При последнем запуске: ${describeExit(known.exit)}.` : PROXY_HINT);
+  setText(dom["proxy-saves"], describeSaving(dom["proxy-saving"].checked));
+  setText(dom["proxy-go"], `${off ? "Запустить" : "Перезагрузить"} ${on ? "через прокси" : "без прокси"}`);
+  // For a phone that is on there is nothing to do until something is changed.
+  dom["proxy-go"].hidden = !off && !draft;
+  dom["proxy-word"].hidden = off || !draft;
+
+  // They come from the proxy then.
+  const follows = proxy?.follow ?? false;
+  for (const id of ["place", "route", "locale"]) dom[id].hidden = follows;
+  for (const id of ["place-by-proxy", "locale-by-proxy"]) dom[id].hidden = !follows;
+}
+
+/** Start the open phone, or start it again, with what stands in the form for the proxy. */
+async function launch(name, more) {
+  // A complaint about a field needs a field that is seen.
+  if (drafts.has(dom.proxy) && isAlive(current())) showPane("net");
+  const change = READ.proxy();
+  if (!change) return;
+  if (Object.keys(change).length && !await save(dom.proxy, name, change)) return;
+  (isOff(find(name)) ? startPhone : restartPhone)(name, more);
+}
+
+const queues = new Map();
+
+/** Settings go one after another: the server refuses a phone that is busy with the previous one. */
+function inTurn(name, work) {
+  saving.set(name, (saving.get(name) ?? 0) + 1);
+  const result = (queues.get(name) ?? Promise.resolve()).then(work).finally(() => {
+    const left = saving.get(name) - 1;
+    if (left) saving.set(name, left);
+    else saving.delete(name);
+  });
+  queues.set(name, result.catch(() => {}));
+  return result;
+}
+
+async function patch(name, change) {
+  try {
+    const answer = await inTurn(name, () => api("PATCH", phonePath(name, "/settings"), { json: change }));
+    const phone = find(name);
+    if (phone) phone.settings = answer.settings;
+    return true;
+  } catch (error) {
+    notify("error", "Не удалось изменить", name, error.message);
+    return false;
+  } finally {
+    refresh();
+  }
+}
+
+async function save(form, name, change) {
+  const revision = revisions.get(form);
+  const accepted = await patch(name, change);
+  if (selected !== name || revisions.get(form) !== revision) return accepted;
+  // A refused choice goes back to what the phone has; refused typing stays to be corrected.
+  if (accepted || !form.querySelector("[type=reset]")) discardDraft(form);
+  return accepted;
+}
+
+function discardDraft(form) {
+  drafts.delete(form);
+  FILL[form.id](current().settings, true);
+  render();
+}
+
+for (const form of settingsForms) {
+  let timer = 0;
+  form.oninput = (event) => {
+    event.target.setCustomValidity("");
+    drafts.add(form);
+    revisions.set(form, (revisions.get(form) ?? 0) + 1);
+    if (form === dom.battery) {
+      setText(dom["level-text"], `${dom.level.value} %`);
+      if (event.target !== dom["battery-lives"]) dom["battery-lives"].checked = false;
+    }
+    const undo = form.querySelector("[type=reset]");
+    if (undo) undo.hidden = false;
+    if (form === dom.proxy) {
+      renderProxy();
+      dom.pending.hidden = true;
+    }
+  };
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    if (!form.querySelector("[type=reset]")) return;
+    if (form === dom.proxy) {
+      launch(selected);
+      return;
+    }
+    const change = READ[form.id]();
+    if (!change) return;
+    if (Object.keys(change).length) save(form, selected, change);
+    else discardDraft(form);
+  };
+  form.onreset = (event) => {
+    event.preventDefault();
+    for (const field of form.elements) field.setCustomValidity?.("");
+    discardDraft(form);
+  };
+  if (form.querySelector("[type=reset]")) continue;
+  form.onchange = () => {
+    // Arrow keys on the slider change it many times in a row.
+    clearTimeout(timer);
+    timer = setTimeout(save, form === dom.battery ? 300 : 0, form, selected, READ[form.id]());
+  };
+}
+
+dom["proxy-check"].onclick = async () => {
+  const name = selected;
+  const proxy = dom["proxy-address"].value.trim();
+  if (!proxy) {
+    complain(dom["proxy-address"], "Напишите адрес прокси");
+    return;
+  }
+  dom["proxy-check"].disabled = true;
+  setText(dom["proxy-check"], "Проверяю…");
+  try {
+    const exit = await api("POST", "/v1/proxy/check", { json: { proxy } });
+    const changing = exit.changing ? ". Адрес меняется от соединения к соединению" : "";
+    notify("info", "Прокси работает", name, describeExit(exit) + changing);
+  } catch (error) {
+    notify("error", "Прокси не прошёл проверку", name, error.message);
+  } finally {
+    dom["proxy-check"].disabled = false;
+    setText(dom["proxy-check"], "Проверить");
+  }
+};
+
+dom.turn.onclick = () => {
+  const lying = /landscape$/.test(current().settings.turn ?? "");
+  patch(selected, { turn: lying ? "portrait" : "landscape" });
+};
+
+/* ---------- Files ---------- */
+
+function clearFile(input) {
+  input.value = "";
+  if (input === dom.gpx) setText(dom["gpx-name"], "файл не выбран");
+}
+
+function later(answer, name, now, whenStarted) {
+  if (answer) notify("info", answer.applied ? now : whenStarted, name);
+}
+
+dom["gpx-pick"].onclick = () => dom.gpx.click();
+dom.gpx.onchange = () => {
+  setText(dom["gpx-name"], dom.gpx.files[0]?.name ?? "файл не выбран");
+  dom["gpx-name"].title = dom["gpx-name"].textContent;
+};
+dom.pace.oninput = () => dom.pace.setCustomValidity("");
+dom.route.onsubmit = async (event) => {
+  event.preventDefault();
+  const name = selected;
+  const [file] = dom.gpx.files;
+  if (!file) {
+    dom.gpx.click();
+    return;
+  }
+  const speed = decimal(dom.pace, "Скорость", 0.1, 1000);
+  if (speed === null) return;
+  const query = new URLSearchParams({ speed, repeat: dom.repeat.checked });
+  const answer = await act(name, "загружаю маршрут", "Маршрут не принят", () =>
+    api("PUT", phonePath(name, `/route?${query}`), { body: file }));
+  const minutes = Math.max(1, Math.round((answer?.seconds ?? 0) / 60));
+  later(answer, name, `Маршрут начат, примерно на ${minutes} мин`, `Маршрут начнётся при запуске, примерно на ${minutes} мин`);
+};
+
+/* Set by the button: another phone may be shown by the time the file is chosen. */
+let pictureFor = "";
+let installFor = [];
+
+dom["scene-pick"].onclick = () => {
+  pictureFor = selected;
+  dom.scene.click();
+};
+dom.scene.onchange = async () => {
+  const name = pictureFor;
+  const [file] = dom.scene.files;
+  if (!file) return;
+  // At once: the same file may be wanted for another phone meanwhile.
+  clearFile(dom.scene);
+  const query = new URLSearchParams({ name: file.name });
+  const answer = await act(name, "меняю картинку камеры", "Камера не приняла файл", () =>
+    api("PUT", phonePath(name, `/camera?${query}`), { body: file }));
+  later(answer, name, `Камера показывает ${file.name}`, `Камера покажет ${file.name} при запуске`);
+};
+dom.room.onclick = () => {
+  const name = selected;
+  act(name, "возвращаю комнату", "Не удалось вернуть комнату", () => api("DELETE", phonePath(name, "/camera")));
+};
+
+/** Each upload holds a connection until the app is installed, and the page needs some for itself. */
+const INSTALLS_AT_ONCE = 2;
+
+async function installApps(names, files) {
+  for (const file of files) {
+    if (!/\.apk$/i.test(file.name)) {
+      notify("error", `${file.name}: это не APK, установка пропущена`);
+      continue;
+    }
+    const left = [...names];
+    const installNext = async () => {
+      for (let name = left.shift(); name; name = left.shift()) {
+        await jobs.get(name)?.gone; // the file before this one
+        if (find(name)?.state !== "running" || jobs.has(name)) {
+          notify("warning", `${file.name} не установлен`, name, "Телефон выключен или занят.");
+          continue;
+        }
+        const answer = await act(name, `устанавливаю ${file.name}`, `Не удалось установить ${file.name}`, () =>
+          api("POST", phonePath(name, "/install"), { body: file }), "install");
+        if (answer) notify("info", `Установлено, ${file.name}`, name);
+      }
+    };
+    await Promise.all(Array.from({ length: INSTALLS_AT_ONCE }, installNext));
+  }
+}
+function pickApps(names) {
+  installFor = names;
+  dom.apk.click();
+}
+dom["apk-pick"].onclick = () => pickApps([selected]);
+dom.apk.onchange = () => {
+  const files = [...dom.apk.files];
+  clearFile(dom.apk);
+  installApps(installFor, files);
+};
+
+function canDrop(event) {
+  return dom.stage.contains(event.target) && can("install", current());
+}
+/* A file dropped elsewhere would make the browser open it instead of this page. */
+const bringsFiles = (event) => event.dataTransfer.types.includes("Files");
+document.addEventListener("dragover", (event) => {
+  if (!bringsFiles(event)) return;
+  event.preventDefault();
+  const fits = canDrop(event);
+  event.dataTransfer.dropEffect = fits ? "copy" : "none";
+  dom.stage.dataset.drop = `Отпустите, чтобы установить APK на ${selected}`;
+  dom.stage.classList.toggle("drop", fits);
+});
+document.addEventListener("dragleave", (event) => {
+  if (!event.relatedTarget) dom.stage.classList.remove("drop");
+});
+document.addEventListener("drop", (event) => {
+  if (!bringsFiles(event)) return;
+  event.preventDefault();
+  dom.stage.classList.remove("drop");
+  if (canDrop(event)) installApps([selected], [...event.dataTransfer.files]);
+});
+
+function download(blob, name) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+let takingShot = false;
+dom.shot.onclick = async () => {
+  const name = selected;
+  takingShot = true;
+  render();
+  try {
+    const blob = await (await request("GET", phonePath(name, "/screen.png"))).blob();
+    // Swedish writes dates as 2026-12-25 07:30:00.
+    download(blob, `${name}-${new Date().toLocaleString("sv").replace(/[ :]/g, "-")}.png`);
+  } catch (error) {
+    notify("error", "Снимок не получился", name, error.message);
+  }
+  takingShot = false;
+  render();
+};
+
+/* ---------- Geometry ---------- */
+
+/*
+ * From the shown frame, which comes already turned, back to the portrait
+ * phone; both as shares from 0 to 1. The directions were measured on a live
+ * phone: with W=1080 and H=2400 a touch at (200, 300) shows up at (300, 880)
+ * for rotation 1 and at (2100, 200) for rotation 3.
+ */
+const TURN_BACK = [
+  (u, v) => [u, v],
+  (u, v) => [1 - v, u],
+  (u, v) => [1 - u, 1 - v],
+  (u, v) => [v, 1 - u],
+];
+
+/** Point (u, v) of the shown frame, in portrait pixels of a phone of this size. */
+function toPhonePoint(u, v, rotation, width, height) {
+  const pixel = (share, size) => Math.min(size - 1, Math.max(0, Math.round(share * size)));
+  const [x, y] = TURN_BACK[rotation & 3](u, v);
+  return { x: pixel(x, width), y: pixel(y, height) };
+}
+
+/* ---------- Live screen ---------- */
+
+const HEADER = 8;
+const live = {
+  phone: null,
+  socket: null,
+  size: 0,
+  rotation: 0,
+  frame: null,
+  waiting: false,
+  failures: 0,
+  retry: 0,
+  note: "",
+};
+
+/** Start, keep or end the connection, whatever fits the phone now. */
+function syncLive(phone) {
+  const wanted = phone?.state === "running" ? phone : null;
+  if (live.phone?.name !== wanted?.name || live.phone?.port !== wanted?.port) {
+    closeLive();
+    live.phone = wanted;
+    live.rotation = 0;
+    live.failures = 0;
+    live.frame = null;
+    dom.screen.hidden = true;
+    if (wanted) openLive();
+  }
+}
+
+function closeLive() {
+  liftAll();
+  clearTimeout(live.retry);
+  const { socket } = live;
+  live.socket = null;
+  socket?.close();
+}
+
+function openLive() {
+  closeLive();
+  if (document.hidden) return;
+  if (!painter) {
+    live.note = "Экран не показать: WebGL недоступен.";
+    return;
+  }
+  live.note = live.frame ? "" : "Подключаюсь к экрану…";
+  live.size = fitScreen();
+  const address = new URL(phonePath(live.phone.name, `/live?size=${live.size}`), location.href);
+  address.protocol = address.protocol === "https:" ? "wss:" : "ws:";
+  const socket = new WebSocket(address, ["litedroid", token]);
+  socket.binaryType = "arraybuffer";
+  live.socket = socket;
+  let trouble = "";
+  socket.onmessage = ({ data }) => {
+    if (live.socket !== socket) return;
+    if (data instanceof ArrayBuffer) {
+      takeFrame(data);
+      return;
+    }
+    trouble = translate(JSON.parse(data).error ?? "");
+    // The last words before the connection ends belong to the note below.
+    setTimeout(() => {
+      if (live.socket === socket && trouble) notify("error", "Ошибка экрана", live.phone.name, trouble);
+    }, 500);
+  };
+  socket.onclose = () => {
+    if (live.socket !== socket) return;
+    closeLive();
+    live.failures += 1;
+    live.note = `Связь с экраном прервалась, подключаюсь снова…${trouble && ` (${trouble})`}`;
+    dom.screen.classList.add("stale");
+    live.retry = setTimeout(openLive, Math.min(5000, 500 * 2 ** live.failures));
+    render();
+  };
+}
+
+function parseFrame(buffer) {
+  if (buffer.byteLength < HEADER) return null;
+  const view = new DataView(buffer);
+  const width = view.getUint16(0, true);
+  const height = view.getUint16(2, true);
+  if (!width || !height || buffer.byteLength !== HEADER + width * height * 3) return null;
+  return { width, height, rotation: view.getUint8(4) & 3, pixels: new Uint8Array(buffer, HEADER) };
+}
+
+/* Only the newest frame is worth drawing, and only when the window repaints. */
+function takeFrame(buffer) {
+  const frame = parseFrame(buffer);
+  if (!frame) return;
+  live.frame = frame;
+  live.failures = 0;
+  if (live.waiting) return;
+  live.waiting = true;
+  requestAnimationFrame(() => {
+    live.waiting = false;
+    if (live.frame && live.phone) showFrame(live.frame);
+  });
+}
+
+function showFrame(frame) {
+  const changed = frame.rotation !== live.rotation || frame.width !== dom.screen.width || frame.height !== dom.screen.height;
+  live.rotation = frame.rotation;
+  if (dom.screen.hidden || changed) {
+    dom.screen.hidden = false;
+    fitScreen();
+    checkSize();
+  }
+  painter.draw(frame);
+  dom.screen.classList.remove("stale");
+  if (live.note) {
+    live.note = "";
+    render();
+  }
+}
+
+/** Place the screen in the window; returns its longer side in real pixels, not more than the phone has. */
+function fitScreen() {
+  const { width, height } = live.phone;
+  const [across, down] = live.rotation % 2 ? [height, width] : [width, height];
+  const density = devicePixelRatio;
+  const { clientWidth, clientHeight } = dom.stage;
+  const scale = Math.min((clientWidth * density) / across, (clientHeight * density) / down);
+  // One pixel of the frame on one pixel of the monitor, or the picture would
+  // be blurred. The server may round the shorter side the other way.
+  let size = [Math.round(across * scale), Math.round(down * scale)];
+  const { frame } = live;
+  if (frame && Math.abs(frame.width - size[0]) < 2 && Math.abs(frame.height - size[1]) < 2) {
+    size = [frame.width, frame.height];
+  }
+  dom.screen.style.width = `${size[0] / density}px`;
+  dom.screen.style.height = `${size[1] / density}px`;
+  const longer = Math.max(width, height);
+  return Math.max(1, Math.min(longer, Math.round(longer * scale)));
+}
+
+/* Another frame size needs another connection, so wait until resizing ends. */
+let sizeTimer = 0;
+function checkSize() {
+  clearTimeout(sizeTimer);
+  sizeTimer = setTimeout(() => {
+    if (!live.phone || !live.socket) return;
+    if (Math.abs(fitScreen() / live.size - 1) > 0.03) openLive();
+  }, 300);
+}
+new ResizeObserver(() => {
+  if (!live.phone) return;
+  fitScreen();
+  checkSize();
+}).observe(dom.stage, { box: "device-pixel-content-box" });
+
+function createPainter(canvas) {
+  const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false });
+  if (!gl) return null;
+
+  function shader(type, source) {
+    const one = gl.createShader(type);
+    gl.shaderSource(one, source);
+    gl.compileShader(one);
+    return one;
+  }
+  function prepare() {
+    const program = gl.createProgram();
+    gl.attachShader(program, shader(gl.VERTEX_SHADER, `
+      attribute vec2 corner;
+      varying vec2 spot;
+      void main() {
+        spot = vec2(corner.x, 1.0 - corner.y); // the first row of pixels is the top one
+        gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
+      }`));
+    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
+      precision mediump float;
+      uniform sampler2D picture;
+      varying vec2 spot;
+      void main() { gl_FragColor = texture2D(picture, spot); }`));
+    gl.linkProgram(program);
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    const corner = gl.getAttribLocation(program, "corner");
+    gl.enableVertexAttribArray(corner);
+    gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    for (const [name, value] of [
+      [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+      [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+    ]) gl.texParameteri(gl.TEXTURE_2D, name, value);
+    // Rows of RGB are not padded to four bytes.
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  }
+  function draw({ width, height, pixels }) {
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    gl.viewport(0, 0, width, height);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, width, height, 0, gl.RGB, gl.UNSIGNED_BYTE, pixels);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  // The graphics driver may restart while the window is open.
+  canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
+  canvas.addEventListener("webglcontextrestored", () => {
+    prepare();
+    if (live.frame) draw(live.frame);
+  });
+  prepare();
+  return { draw };
+}
+const painter = createPainter(dom.screen);
+
+function send(message) {
+  if (live.socket?.readyState !== WebSocket.OPEN) return false;
+  live.socket.send(JSON.stringify(message));
+  return true;
+}
+
+/* ---------- Touch ---------- */
+
+/** Fingers on the glass: mouse pointer id or "wheel" -> finger id and place in the shown frame. */
+const fingers = new Map();
+
+function sendTouch(finger, down) {
+  const { width, height } = live.phone;
+  const point = toPhonePoint(finger.u, finger.v, live.rotation, width, height);
+  if (down && finger.x === point.x && finger.y === point.y) return;
+  Object.assign(finger, point);
+  send({ touch: { ...point, id: finger.id, down } });
+}
+
+function press(key, u, v) {
+  const used = [...fingers.values()].map((finger) => finger.id);
+  let id = 0;
+  while (used.includes(id)) id += 1;
+  const finger = { id, u, v };
+  fingers.set(key, finger);
+  sendTouch(finger, true);
+}
+
+function slide(key, u, v) {
+  const finger = fingers.get(key);
+  if (!finger) return;
+  Object.assign(finger, { u, v });
+  sendTouch(finger, true);
+}
+
+/* Several events may report the same release, only the first one counts. */
+function lift(key) {
+  const finger = fingers.get(key);
+  if (!finger) return;
+  fingers.delete(key);
+  sendTouch(finger, false);
+}
+
+function liftAll() {
+  for (const key of [...fingers.keys()]) lift(key);
+  wheel.left = [0, 0];
+}
+
+function placeOf(event) {
+  const box = dom.screen.getBoundingClientRect();
+  return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height];
+}
+
+dom.screen.onpointerdown = (event) => {
+  dom.screen.focus({ preventScroll: true });
+  if (event.button !== 0 || live.socket?.readyState !== WebSocket.OPEN) return;
+  lift("wheel");
+  dom.screen.setPointerCapture(event.pointerId);
+  press(event.pointerId, ...placeOf(event));
+};
+dom.screen.onpointermove = (event) => slide(event.pointerId, ...placeOf(event));
+dom.screen.onpointerup = (event) => {
+  if (event.button !== 0) return;
+  slide(event.pointerId, ...placeOf(event));
+  lift(event.pointerId);
+};
+dom.screen.onpointercancel = dom.screen.onlostpointercapture = (event) => lift(event.pointerId);
+dom.screen.oncontextmenu = (event) => event.preventDefault();
+window.addEventListener("blur", liftAll);
+
+/*
+ * The wheel is a finger that follows it and is lifted once the wheel rests.
+ * All distances are shares of the shown frame.
+ */
+const wheel = { place: [0, 0], left: [0, 0], moved: 0, timer: 0 };
+/** A shorter move would count as a tap on whatever is under the mouse. */
+const LEAST_ROLL = 0.02;
+/** A touch from the very edge would mean Home, Back or notifications. */
+const EDGE = 0.07;
+/** Way a finger has at least before it runs out of glass. */
+const ROOM = 0.25;
+
+const within = (low, value, high) => Math.min(high, Math.max(low, value));
+const farthest = ([across, down]) => Math.max(Math.abs(across), Math.abs(down));
+
+dom.screen.addEventListener("wheel", (event) => {
+  event.preventDefault();
+  if (event.ctrlKey || live.socket?.readyState !== WebSocket.OPEN) return;
+  const line = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 40 : 1;
+  const box = dom.screen.getBoundingClientRect();
+  wheel.place = placeOf(event);
+  wheel.left[0] -= (event.deltaX * line) / box.width;
+  wheel.left[1] -= (event.deltaY * line) / box.height;
+  wheel.moved = performance.now();
+  wheel.timer ||= setInterval(rollWheel, 16);
+}, { passive: false });
+
+function rollWheel() {
+  const finger = fingers.get("wheel");
+  const rested = performance.now() - wheel.moved;
+  if (!finger) {
+    if (fingers.size || (farthest(wheel.left) < LEAST_ROLL && rested > 300)) {
+      wheel.left = [0, 0];
+      clearInterval(wheel.timer);
+      wheel.timer = 0;
+    } else if (farthest(wheel.left) >= LEAST_ROLL) {
+      const [u, v] = wheel.place.map((share, axis) => within(
+        wheel.left[axis] < 0 ? EDGE + ROOM : EDGE,
+        share,
+        wheel.left[axis] > 0 ? 1 - EDGE - ROOM : 1 - EDGE,
+      ));
+      press("wheel", u, v);
+    }
+    return;
+  }
+  const from = [finger.u, finger.v];
+  // Slowing down looks like a real finger; the last bit goes at once.
+  const to = from.map((share, axis) => {
+    const rest = wheel.left[axis];
+    return within(0.01, share + (Math.abs(rest) < 0.004 ? rest : rest * 0.35), 0.99);
+  });
+  wheel.left = wheel.left.map((rest, axis) => rest - (to[axis] - from[axis]));
+  if (farthest([to[0] - from[0], to[1] - from[1]]) > 0.0001) {
+    slide("wheel", ...to);
+    wheel.moved = performance.now();
+  } else if (farthest(wheel.left) >= LEAST_ROLL) {
+    lift("wheel"); // out of glass, the next round touches again
+  } else if (rested > 120) {
+    // Lifted from rest; lifted on the move it would throw the list further.
+    wheel.left = [0, 0];
+    lift("wheel");
+  }
+}
+
+/* ---------- Keys ---------- */
+
+const NOT_FOR_PHONE = /^(Shift|Control|Alt|AltGraph|Meta|Fn|FnLock|CapsLock|NumLock|ScrollLock|Dead|Process|Unidentified|Audio.*|Media.*|Browser.*|Launch.*)$/;
+
+dom.screen.onkeydown = (event) => {
+  // AltGr types letters, although Windows reports it as Ctrl+Alt.
+  const shortcut = (event.ctrlKey || event.altKey || event.metaKey) && !event.getModifierState("AltGraph");
+  if (shortcut || NOT_FOR_PHONE.test(event.key)) return;
+  // Shift+Tab stays the way out for those who use only the keyboard.
+  if (event.key === "Tab" && event.shiftKey) return;
+  event.preventDefault();
+  send([...event.key].length === 1 ? { text: event.key } : { key: event.key });
+};
+
+/* Ctrl+V comes here as an event with the text, so no clipboard permission is needed. */
+document.addEventListener("paste", (event) => {
+  if (document.activeElement !== dom.screen) return;
+  event.preventDefault();
+  const text = event.clipboardData.getData("text/plain").replaceAll("\r\n", "\n");
+  if (text) send({ paste: text });
+});
+
+for (const button of dom.keys.querySelectorAll("[data-key]")) {
+  button.onclick = async () => {
+    const name = selected;
+    const message = { key: button.dataset.key };
+    if (send(message)) return;
+    try {
+      await api("POST", phonePath(name, "/input"), { json: message });
+    } catch (error) {
+      notify("error", "Кнопка не сработала", name, error.message);
+    }
+  };
+}
+
+/* ---------- Start ---------- */
+
+dom.timezones.append(...Intl.supportedValuesOf("timeZone").map((zone) => option(zone, "")));
+clearFile(dom.gpx);
+takeToken();
+window.addEventListener("hashchange", () => {
+  takeToken();
+  refresh();
+});
+/* A browser may keep a left page, with its connection, ready for "back". */
+window.addEventListener("pagehide", () => {
+  clearTimeout(loadTimer);
+  closeLive();
+  live.phone = null;
+});
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) refresh();
+});
+render();
+refresh();
+</script>
+</body>
+</html>

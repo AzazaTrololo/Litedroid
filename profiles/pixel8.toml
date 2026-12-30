@@ -1,0 +1,84 @@
+[device]
+id = "pixel8"
+manufacturer = "Google"
+brand = "google"
+model = "Pixel 8"
+name = "shiba"
+device = "shiba"
+board = "shiba"
+soc_manufacturer = "Google"
+soc_model = "Tensor G3"
+android = [14, 15, 16, 17]
+source = "Google Pixel 8 tech specs; code name shiba from the Pixel factory image list"
+
+[screen]
+width = 1080
+height = 2400
+density = 420
+dpi = 428
+refresh_hz = 120
+# Cutout and corners that Google ships in the system image for this model.
+emulation = "pixel_8"
+
+[hardware]
+ram_mb = 8192
+storage_gb = 256
+
+# What the driver tells apps, see docs/profiles.md.
+[gpu]
+vendor = "ARM"
+renderer = "Mali-G715"
+
+[battery]
+capacity_mah = 4575
+
+# As a real phone lists them: deviceinfo.app/devices/google/pixel-8.
+[[sensors]]
+type = "accelerometer"
+name = "ICM45631 Accelerometer"
+vendor = "Invensense"
+
+[[sensors]]
+type = "accelerometer-uncalibrated"
+name = "ICM45631 Accelerometer-Uncalibrated"
+vendor = "Invensense"
+
+[[sensors]]
+type = "gyroscope"
+name = "ICM45631 Gyroscope"
+vendor = "Invensense"
+
+[[sensors]]
+type = "gyroscope-uncalibrated"
+name = "ICM45631 Gyroscope-Uncalibrated"
+vendor = "Invensense"
+
+[[sensors]]
+type = "magnetometer"
+name = "MMC56X3X Magnetometer"
+vendor = "MEMSIC"
+
+[[sensors]]
+type = "magnetometer-uncalibrated"
+name = "MMC56X3X Magnetometer-Uncalibrated"
+vendor = "MEMSIC"
+
+[[sensors]]
+type = "orientation"
+name = "Orientation Sensor"
+vendor = "Google"
+
+[[sensors]]
+type = "proximity"
+name = "TMD3719 Proximity (wake-up)"
+vendor = "AMS"
+
+[[sensors]]
+type = "light"
+name = "TMD3719 Ambient Light"
+vendor = "AMS"
+
+[[sensors]]
+type = "barometer"
+name = "ICP20100 Pressure Sensor"
+vendor = "InvenSense"

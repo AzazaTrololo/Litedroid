@@ -1,0 +1,4 @@
+[toolchain]
+channel = "stable"
+# For the small program that runs inside the phones, crates/litedroid-engine/su.
+targets = ["x86_64-unknown-linux-musl"]

@@ -1,0 +1,84 @@
+[device]
+id = "galaxy-s24"
+manufacturer = "samsung"
+brand = "samsung"
+model = "SM-S921B"
+name = "e1sxxx"
+device = "e1s"
+board = "s5e9945"
+soc_manufacturer = "Samsung"
+soc_model = "s5e9945"
+android = [14, 15, 16, 17]
+source = "Stock build.prop of e1sxxx (Android 14) and dumpsys of a real SM-S921B on Android 17, see docs/profiles.md"
+
+[screen]
+width = 1080
+height = 2340
+density = 480
+dpi = 416
+refresh_hz = 120
+cutout = "M 0,0 H -9.666666666666667 V 34.33333333333333 H 9.666666666666667 V 0 H 0 Z @dp"
+corner_radius = 122
+
+[hardware]
+ram_mb = 8192
+storage_gb = 256
+
+# What the driver tells apps, see docs/profiles.md.
+[gpu]
+vendor = "Samsung Electronics Co., Ltd."
+renderer = "ANGLE ((Samsung Xclipse 940) on Vulkan 1.3.279)"
+
+[battery]
+capacity_mah = 4000
+
+# As a real phone lists them: deviceinfo.app/devices/samsung/galaxy-s24.
+[[sensors]]
+type = "accelerometer"
+name = "LSM6DSVTR Accelerometer"
+vendor = "STM"
+
+[[sensors]]
+type = "accelerometer-uncalibrated"
+name = "LSM6DSVTR Accelerometer Uncalibrated"
+vendor = "STM"
+
+[[sensors]]
+type = "gyroscope"
+name = "LSM6DSVTR Gyroscope"
+vendor = "STM"
+
+[[sensors]]
+type = "gyroscope-uncalibrated"
+name = "LSM6DSVTR Gyroscope Uncalibrated"
+vendor = "STM"
+
+[[sensors]]
+type = "magnetometer"
+name = "AK09918C Magnetometer"
+vendor = "Asahi Kasei Microdevices"
+
+[[sensors]]
+type = "magnetometer-uncalibrated"
+name = "AK09918C Magnetometer Uncalibrated"
+vendor = "Asahi Kasei Microdevices"
+
+[[sensors]]
+type = "orientation"
+name = "Orientation Sensor"
+vendor = "Samsung Electronics"
+
+[[sensors]]
+type = "proximity"
+name = "Palm Proximity Sensor version 2"
+vendor = "Samsung"
+
+[[sensors]]
+type = "light"
+name = "STK33F11 Light"
+vendor = "Sitronix"
+
+[[sensors]]
+type = "barometer"
+name = "LPS22DFTR Barometer"
+vendor = "STM"
