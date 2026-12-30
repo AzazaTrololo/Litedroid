@@ -15,11 +15,16 @@ cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test
 python -m unittest discover -s tools/stage1/tests
+python tools/probe/words.py
 ```
 
 These start no emulator. After changing the window, also run `python tools/probe/look.py`: it opens every screen with made-up phones, takes pictures and reports layout trouble.
 
 Whatever touches real Android has to be checked on a real emulator. "The command succeeded" is not a check: look at what an app sees. The scripts in `tools/probe` do that, each explains itself in its first lines.
+
+## Words in the window
+
+The window is in English, Ukrainian and Russian. The Russian text is the key: write it as `t("...")` or `` t`... ${value}` `` in the script of `crates/litedroid-ui/page/index.html`, or as it is in the markup, and add both translations to `<script id="words">` there. `python tools/probe/words.py` tells what is missing. If you do not know one of the languages, say so in the pull request.
 
 ## Code
 

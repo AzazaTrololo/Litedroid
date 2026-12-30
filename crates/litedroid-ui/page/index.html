@@ -187,6 +187,7 @@ input[type=checkbox].switch {
 }
 #brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 16px; font-size: 16px; font-weight: 600; }
 #brand svg { width: 22px; height: 22px; }
+#tongue { flex: none; width: auto; min-height: 0; height: 24px; margin: -1px -10px -1px auto; padding: 0 22px 0 6px; border-color: transparent; background-color: transparent; background-position: right 5px center; color: var(--muted); font-size: 12px; font-weight: 400; }
 #new { flex: none; margin-bottom: 14px; min-height: 36px; }
 #side > button:not(#new), .phone {
   display: flex;
@@ -544,7 +545,12 @@ dialog .buttons { justify-content: flex-end; }
 <p id="problem" role="alert" hidden></p>
 
 <nav id="side" aria-label="Разделы">
-  <p id="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="1.5" width="14" height="21" rx="3.5" fill="#8fb0ff"/><path d="M5 17.5 19 7v12a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 19z" fill="#3c67d9"/></svg>litedroid</p>
+  <p id="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="1.5" width="14" height="21" rx="3.5" fill="#8fb0ff"/><path d="M5 17.5 19 7v12a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 19z" fill="#3c67d9"/></svg>litedroid
+    <select id="tongue" aria-label="Язык окна" title="Язык окна">
+      <option value="en" translate="no">English</option>
+      <option value="uk" translate="no">Українська</option>
+      <option value="ru" translate="no">Русский</option>
+    </select></p>
   <button id="new" class="main" type="button"><svg class="icon"><use href="#i-plus"/></svg><span>Создать телефон</span></button>
   <button id="everyone" type="button"><svg class="icon"><use href="#i-phone"/></svg><span>Телефоны</span><span id="phones-count" class="count"></span></button>
   <button id="models-open" type="button"><svg class="icon"><use href="#i-model"/></svg><span>Модели</span></button>
@@ -947,112 +953,650 @@ dialog .buttons { justify-content: flex-end; }
   </form>
 </dialog>
 
+<script type="application/json" id="words">
+{
+"Разделы": ["Sections", "Розділи"],
+"Язык окна": ["Language of the window", "Мова вікна"],
+"Создать телефон": ["Create a phone", "Створити телефон"],
+"Телефоны": ["Phones", "Телефони"],
+"Модели": ["Models", "Моделі"],
+"Журнал": ["Journal", "Журнал"],
+"Открыть телефон": ["Open a phone", "Відкрити телефон"],
+"Память": ["Memory", "Пам’ять"],
+"Занято памяти компьютера": ["Memory of the computer in use", "Зайнято пам’яті комп’ютера"],
+"Диск": ["Disk", "Диск"],
+"Windows спросит разрешение. Телефоны с Wi-Fi напрямую на это время нужно остановить.": ["Windows will ask for permission. Phones with direct Wi-Fi have to be stopped for this time.", "Windows запитає дозвіл. Телефони з прямим Wi-Fi на цей час треба зупинити."],
+"Добавить адаптеры": ["Add adapters", "Додати адаптери"],
+"Один раз, 432 МБ. Команда скачает движок Google поновее; Android SDK не изменится.": ["Once, 432 MB. The command downloads a newer engine from Google; the Android SDK does not change.", "Один раз, 432 МБ. Команда завантажить новіший рушій Google; Android SDK не зміниться."],
+"Со временем телефоны замедляются. Это исправит команда litedroid engine install": ["Phones slow down over time. The command litedroid engine install fixes that", "З часом телефони сповільнюються. Це виправить команда litedroid engine install"],
+"Отметить все показанные": ["Tick all that are shown", "Позначити всі показані"],
+"Какие телефоны показать": ["Which phones to show", "Які телефони показати"],
+"Все": ["All", "Усі"],
+"Работают": ["Running", "Працюють"],
+"Выключены": ["Off", "Вимкнені"],
+"С ошибкой": ["With errors", "З помилкою"],
+"Действия с отмеченными телефонами": ["Actions for the ticked phones", "Дії з позначеними телефонами"],
+"Запустить": ["Start", "Запустити"],
+"Остановить": ["Stop", "Зупинити"],
+"Перезагрузить": ["Restart", "Перезавантажити"],
+"Установить APK…": ["Install APK…", "Встановити APK…"],
+"Удалить…": ["Delete…", "Видалити…"],
+"Снять отметки": ["Clear the ticks", "Зняти позначки"],
+"Имя или модель": ["Name or model", "Назва або модель"],
+"Найти телефон по имени или модели": ["Find a phone by name or model", "Знайти телефон за назвою або моделлю"],
+"Вид списка": ["View of the list", "Вигляд списку"],
+"Плиткой": ["As tiles", "Плиткою"],
+"Таблицей": ["As a table", "Таблицею"],
+"Телефон": ["Phone", "Телефон"],
+"Состояние": ["State", "Стан"],
+"Сеть": ["Network", "Мережа"],
+"Нагрузка": ["Load", "Навантаження"],
+"Показать все": ["Show all", "Показати всі"],
+"Android загрузится заново. Приложения и файлы останутся, открытое закроется.": ["Android will boot again. Apps and files stay, what is open will close.", "Android завантажиться заново. Застосунки й файли залишаться, відкрите закриється."],
+"Другие действия": ["More actions", "Інші дії"],
+"Экран телефона. Shift+Tab: выйти": ["Screen of the phone. Shift+Tab: leave", "Екран телефону. Shift+Tab: вийти"],
+"Кнопки телефона": ["Buttons of the phone", "Кнопки телефону"],
+"Назад": ["Back", "Назад"],
+"Домой": ["Home", "Додому"],
+"Недавние": ["Recent apps", "Недавні"],
+"Громче": ["Louder", "Гучніше"],
+"Тише": ["Quieter", "Тихіше"],
+"Повернуть": ["Rotate", "Повернути"],
+"Кнопка питания: погасить или включить экран": ["Power button: turn the screen off or on", "Кнопка живлення: погасити або ввімкнути екран"],
+"Кнопка питания": ["Power button", "Кнопка живлення"],
+"Снимок экрана": ["Screenshot", "Знімок екрана"],
+"О телефоне и его настройки": ["About the phone and its settings", "Про телефон і його налаштування"],
+"Сведения": ["About", "Відомості"],
+"Место": ["Place", "Місце"],
+"Система": ["System", "Система"],
+"Телефон выключен. Изменения подействуют при запуске.": ["The phone is off. Changes take effect when it starts.", "Телефон вимкнено. Зміни подіють під час запуску."],
+"Новые настройки сети подействуют после перезагрузки.": ["The new network settings take effect after a restart.", "Нові налаштування мережі подіють після перезавантаження."],
+"Модель": ["Model", "Модель"],
+"Экран": ["Screen", "Екран"],
+"Ядра": ["Cores", "Ядра"],
+"Номер": ["Number", "Номер"],
+"номер телефона": ["phone number", "номер телефону"],
+"Серийный номер": ["Serial number", "Серійний номер"],
+"серийный номер": ["serial number", "серійний номер"],
+"Адрес для ADB": ["Address for ADB", "Адреса для ADB"],
+"адрес для ADB": ["address for ADB", "адресу для ADB"],
+"Нагрузка на компьютер": ["Load on the computer", "Навантаження на комп’ютер"],
+"Процессор": ["Processor", "Процесор"],
+"Приложения": ["Apps", "Застосунки"],
+"Подключение": ["Connection", "Підключення"],
+"не задано": ["not set", "не задано"],
+"Нет сети": ["No network", "Немає мережі"],
+"Без прокси": ["No proxy", "Без проксі"],
+"Через прокси": ["Proxy", "Через проксі"],
+"socks5://логин:пароль@хост:порт": ["socks5://user:password@host:port", "socks5://логін:пароль@хост:порт"],
+"Адрес прокси": ["Proxy address", "Адреса проксі"],
+"Язык, время и место по прокси": ["Language, time and place by the proxy", "Мова, час і місце за проксі"],
+"Беречь трафик": ["Save traffic", "Берегти трафік"],
+"Android загрузится заново, открытые приложения закроются.": ["Android will boot again, open apps will close.", "Android завантажиться заново, відкриті застосунки закриються."],
+"Проверить": ["Check", "Перевірити"],
+"Отменить": ["Cancel", "Скасувати"],
+"Wi-Fi напрямую": ["Direct Wi-Fi", "Прямий Wi-Fi"],
+"Место телефон берёт по прокси. Чтобы задать своё, выключите «Язык, время и место по прокси» там, где выбран прокси.": ["The phone takes its place from the proxy. To set your own, switch off “Language, time and place by the proxy” where the proxy is chosen.", "Місце телефон бере за проксі. Щоб задати своє, вимкніть «Мова, час і місце за проксі» там, де вибрано проксі."],
+"Движение": ["Motion", "Рух"],
+"Лежит": ["Lies still", "Лежить"],
+"В руке": ["In a hand", "У руці"],
+"Человек идёт": ["Walking", "Людина йде"],
+"Точка на карте": ["Point on the map", "Точка на карті"],
+"Широта": ["Latitude", "Широта"],
+"не задана": ["not set", "не задана"],
+"Долгота": ["Longitude", "Довгота"],
+"Скорость, м/с": ["Speed, m/s", "Швидкість, м/с"],
+"Направление, °": ["Direction, °", "Напрямок, °"],
+"По часовой стрелке от севера": ["Clockwise from north", "За годинниковою стрілкою від півночі"],
+"Задать место": ["Set the place", "Задати місце"],
+"Маршрут": ["Route", "Маршрут"],
+"Файл GPX…": ["GPX file…", "Файл GPX…"],
+"Скорость, км/ч": ["Speed, km/h", "Швидкість, км/год"],
+"По кругу": ["In a loop", "По колу"],
+"Начать маршрут": ["Start the route", "Почати маршрут"],
+"Батарея": ["Battery", "Батарея"],
+"Уровень заряда": ["Charge level", "Рівень заряду"],
+"Заряжается": ["Charging", "Заряджається"],
+"Сама садится и заряжается": ["Drains and charges by itself", "Сама сідає й заряджається"],
+"Язык и время": ["Language and time", "Мова й час"],
+"Язык": ["Language", "Мова"],
+"не задан": ["not set", "не задано"],
+"Часовой пояс": ["Time zone", "Часовий пояс"],
+"Русский": ["Russian", "Російська"],
+"Украинский": ["Ukrainian", "Українська"],
+"Английский, США": ["English, US", "Англійська, США"],
+"Английский, Великобритания": ["English, UK", "Англійська, Велика Британія"],
+"Немецкий": ["German", "Німецька"],
+"Французский": ["French", "Французька"],
+"Испанский": ["Spanish", "Іспанська"],
+"Польский": ["Polish", "Польська"],
+"Турецкий": ["Turkish", "Турецька"],
+"Арабский": ["Arabic", "Арабська"],
+"Китайский": ["Chinese", "Китайська"],
+"Японский": ["Japanese", "Японська"],
+"Применить": ["Apply", "Застосувати"],
+"Язык и часовой пояс телефон берёт по прокси. Чтобы задать свои, выключите это там, где выбран прокси.": ["The phone takes its language and time zone from the proxy. To set your own, switch this off where the proxy is chosen.", "Мову й часовий пояс телефон бере за проксі. Щоб задати свої, вимкніть це там, де вибрано проксі."],
+"Камера": ["Camera", "Камера"],
+"Выбрать файл…": ["Choose a file…", "Вибрати файл…"],
+"Вернуть комнату": ["Bring back the room", "Повернути кімнату"],
+"Root для приложений": ["Root for apps", "Root для застосунків"],
+"Любое приложение сможет получить полные права через su, без вопроса. Выключить можно в любой момент.": ["Any app will be able to get full rights through su, without a question. It can be switched off at any moment.", "Будь-який застосунок зможе отримати повні права через su, без запитання. Вимкнути можна будь-якої миті."],
+"Модель решает, каким телефоном видят себя приложения. Свои модели можно снять с настоящего телефона или загрузить из файла: подойдёт и отчёт приложения Chek VM.": ["The model decides what phone apps see. Your own models can be read from a real phone or loaded from a file; a report of the Chek VM app will do as well.", "Модель визначає, яким телефоном бачать себе застосунки. Свої моделі можна зняти зі справжнього телефону або завантажити з файлу: підійде і звіт застосунку Chek VM."],
+"Загрузить из файла…": ["Load from a file…", "Завантажити з файлу…"],
+"Снять с телефона…": ["Read from a phone…", "Зняти з телефону…"],
+"Что сделано с телефонами с запуска litedroid, из этого окна и из скриптов. Новое сверху.": ["What was done with phones since litedroid started, from this window and from scripts. New entries are at the top.", "Що зроблено з телефонами від запуску litedroid, з цього вікна та зі скриптів. Нове зверху."],
+"Только ошибки": ["Errors only", "Лише помилки"],
+"Время": ["Time", "Час"],
+"Действие": ["Action", "Дія"],
+"Итог": ["Result", "Підсумок"],
+"Длилось": ["Took", "Тривало"],
+"Всё, что умеет это окно, можно делать из скриптов. Адрес работает, пока открыто окно или запущен": ["Everything this window does can be done from scripts. The address works while the window is open or while this is running:", "Усе, що вміє це вікно, можна робити зі скриптів. Адреса працює, поки відкрите вікно або запущено"],
+"Доступ": ["Access", "Доступ"],
+"Адрес": ["Address", "Адреса"],
+"адрес": ["address", "адресу"],
+"Ключ": ["Key", "Ключ"],
+"скрыт": ["hidden", "приховано"],
+"ключ": ["key", "ключ"],
+"Кто знает ключ, тот управляет телефонами: не вставляйте его в скрипты и ссылки. Примеры ниже читают его из файла.": ["Whoever knows the key controls the phones: do not put it into scripts and links. The examples below read it from the file.", "Хто знає ключ, той керує телефонами: не вставляйте його у скрипти й посилання. Приклади нижче читають його з файлу."],
+"пример для PowerShell": ["example for PowerShell", "приклад для PowerShell"],
+"Пример для PowerShell": ["Example for PowerShell", "Приклад для PowerShell"],
+"пример для Python": ["example for Python", "приклад для Python"],
+"Пример для Python": ["Example for Python", "Приклад для Python"],
+"Приложения смогут получить полные права через su, пока это не выключить.": ["Apps will be able to get full rights through su until this is switched off.", "Застосунки зможуть отримувати повні права через su, доки це не вимкнути."],
+"Создать копию…": ["Make a copy…", "Створити копію…"],
+"Новые идентификаторы…": ["New identifiers…", "Нові ідентифікатори…"],
+"Сбросить…": ["Reset…", "Скинути…"],
+"Новый телефон": ["New phone", "Новий телефон"],
+"2 ГБ": ["2 GB", "2 ГБ"],
+"3 ГБ": ["3 GB", "3 ГБ"],
+"4 ГБ": ["4 GB", "4 ГБ"],
+"Ядра процессора": ["Processor cores", "Ядра процесора"],
+"С четырьмя ядрами телефон быстрее и плавнее. Чем больше памяти и ядер, тем тяжелее компьютеру.": ["With four cores the phone is quicker and smoother. The more memory and cores, the harder it is for the computer.", "З чотирма ядрами телефон швидший і плавніший. Що більше пам’яті та ядер, то важче комп’ютеру."],
+"Как назвать": ["Naming", "Як назвати"],
+"Имя": ["Name", "Назва"],
+"Строчные латинские буквы, цифры и дефис; первый знак не дефис": ["Lowercase Latin letters, digits and hyphens; the first is not a hyphen", "Малі латинські літери, цифри й дефіс; перший знак не дефіс"],
+"Количество": ["Count", "Кількість"],
+"Связь": ["Connection", "Зв’язок"],
+"Номер телефона": ["Phone number", "Номер телефону"],
+"случайный": ["random", "випадковий"],
+"Прокси": ["Proxy", "Проксі"],
+"без прокси": ["no proxy", "без проксі"],
+"Подготовка занимает несколько минут. Сразу готовятся не больше трёх телефонов, остальные ждут очереди.": ["Preparation takes a few minutes. At most three phones are prepared at once, the others wait for their turn.", "Підготовка триває кілька хвилин. Одночасно готуються не більше трьох телефонів, решта чекає черги."],
+"Запустить, когда будет готов": ["Start when it is ready", "Запустити, коли буде готовий"],
+"(окно не закрывайте)": ["(keep the window open)", "(вікно не закривайте)"],
+"Отмена": ["Cancel", "Скасувати"],
+"Создать": ["Create", "Створити"],
+"Новый телефон получит все приложения, файлы, аккаунты и настройки.": ["The new phone gets all apps, files, accounts and settings.", "Новий телефон отримає всі застосунки, файли, облікові записи й налаштування."],
+"Имя копии": ["Name of the copy", "Назва копії"],
+"Строчные латинские буквы, цифры и дефис, до 31 знака.": ["Lowercase Latin letters, digits and hyphens, up to 31 characters.", "Малі латинські літери, цифри й дефіс, до 31 знака."],
+"Свои идентификаторы": ["Its own identifiers", "Власні ідентифікатори"],
+"С ними копия готовится 1–2 минуты. Без них несколько секунд, но приложения не отличат её от исходного телефона.": ["With them the copy takes 1–2 minutes. Without them a few seconds, but apps cannot tell it from the original phone.", "З ними копія готується 1–2 хвилини. Без них кілька секунд, але застосунки не відрізнять її від початкового телефону."],
+"Создать копию": ["Make the copy", "Створити копію"],
+"Снять модель с телефона": ["Read the model of a phone", "Зняти модель з телефону"],
+"Закрыть": ["Close", "Закрити"],
+"На телефоне откройте «Настройки», затем «О телефоне», и семь раз нажмите на строку «Номер сборки». У Samsung она внутри «Сведения о ПО», у Xiaomi нажимайте на строку с версией MIUI или HyperOS.": ["On the phone open “Settings”, then “About phone”, and tap “Build number” seven times. On Samsung it is inside “Software information”, on Xiaomi tap the line with the MIUI or HyperOS version.", "На телефоні відкрийте «Налаштування», потім «Про телефон», і сім разів натисніть на рядок «Номер збірки». У Samsung він усередині «Відомості про ПЗ», у Xiaomi натискайте на рядок із версією MIUI або HyperOS."],
+"В настройках появится раздел «Для разработчиков», проще найти его поиском. Включите в нём «Отладка по USB».": ["“Developer options” will appear in the settings, search is the easiest way to find them. Switch on “USB debugging” there.", "У налаштуваннях з’явиться розділ «Для розробників», найпростіше знайти його пошуком. Увімкніть у ньому «Налагодження USB»."],
+"Подключите телефон к компьютеру кабелем.": ["Connect the phone to the computer with a cable.", "Підключіть телефон до комп’ютера кабелем."],
+"На экране телефона появится вопрос об отладке. Нажмите «Разрешить».": ["The phone will ask about debugging on its screen. Tap “Allow”.", "На екрані телефону з’явиться запитання про налагодження. Натисніть «Дозволити»."],
+"Снимается только описание модели. Номер телефона, IMEI, аккаунты и приложения не читаются, на телефон ничего не ставится.": ["Only the description of the model is read. Phone number, IMEI, accounts and apps are not read, and nothing is installed on the phone.", "Знімається лише опис моделі. Номер телефону, IMEI, облікові записи й застосунки не читаються, на телефон нічого не встановлюється."],
+"Диапазон и точность датчиков по кабелю не узнать. Их добавит отчёт Chek VM с этого телефона: кнопка «Загрузить из файла» в разделе «Модели».": ["Range and precision of the sensors cannot be read over the cable. A Chek VM report from this phone adds them: the button “Load from a file” in the “Models” section.", "Діапазон і точність датчиків через кабель не дізнатися. Їх додасть звіт Chek VM з цього телефону: кнопка «Завантажити з файлу» в розділі «Моделі»."],
+"Подключённые телефоны": ["Connected phones", "Підключені телефони"],
+"Создать телефон…": ["Create a phone…", "Створити телефон…"],
+"создаю телефон": ["creating the phone", "створюю телефон"],
+"создаю копию": ["making a copy", "створюю копію"],
+"копируется": ["being copied", "копіюється"],
+"ждёт очереди": ["waiting for its turn", "чекає черги"],
+"ждёт сетевые адаптеры": ["waiting for the network adapters", "чекає на мережеві адаптери"],
+"запускаю": ["starting", "запускаю"],
+"перезагружаю": ["restarting", "перезавантажую"],
+"проверяю прокси": ["checking the proxy", "перевіряю проксі"],
+"стираю данные": ["erasing the data", "стираю дані"],
+"удаляю": ["deleting", "видаляю"],
+"устанавливаю приложение": ["installing an app", "встановлюю застосунок"],
+"первый запуск Android, это 1–3 минуты": ["first start of Android, this takes 1–3 minutes", "перший запуск Android, це 1–3 хвилини"],
+"Android заканчивает настройку": ["Android is finishing its setup", "Android завершує налаштування"],
+"сохраняю состояние": ["saving the state", "зберігаю стан"],
+"меняю идентификаторы": ["changing the identifiers", "змінюю ідентифікатори"],
+"меняю идентификаторы, это 1–2 минуты": ["changing the identifiers, this takes 1–2 minutes", "змінюю ідентифікатори, це 1–2 хвилини"],
+"Телефон с таким именем уже есть.": ["There is a phone with this name already.", "Телефон з такою назвою вже є."],
+"Такое имя не подходит. Нужны строчные латинские буквы, цифры и дефис, до 31 знака.": ["This name does not fit. It takes lowercase Latin letters, digits and hyphens, up to 31 characters.", "Така назва не підходить. Потрібні малі латинські літери, цифри й дефіс, до 31 знака."],
+"Такого телефона больше нет.": ["This phone is not there any more.", "Такого телефону більше немає."],
+"Телефон занят: {0}.": ["The phone is busy: {0}.", "Телефон зайнятий: {0}."],
+"Телефон занят другой командой litedroid.": ["The phone is busy with another litedroid command.", "Телефон зайнятий іншою командою litedroid."],
+"Телефон работает. Сначала остановите его.": ["The phone is running. Stop it first.", "Телефон працює. Спочатку зупиніть його."],
+"Телефон выключен. Сначала запустите его.": ["The phone is off. Start it first.", "Телефон вимкнено. Спочатку запустіть його."],
+"Телефон не подготовлен. Сбросьте его, чтобы начать подготовку заново.": ["The phone is not prepared. Reset it to begin the preparation again.", "Телефон не підготовлений. Скиньте його, щоб почати підготовку заново."],
+"Мало ресурсов, запустить невозможно: нужно {0} памяти, доступно {1}. Остановите другой телефон или закройте лишние программы.": ["Not enough resources to start: {0} of memory needed, {1} available. Stop another phone or close programs you do not need.", "Замало ресурсів, запустити неможливо: потрібно {0} пам’яті, доступно {1}. Зупиніть інший телефон або закрийте зайві програми."],
+"Мало ресурсов: на диске нужно {0}, свободно {1}. Освободите место.": ["Not enough resources: {0} of disk space needed, {1} free. Make some room.", "Замало ресурсів: на диску потрібно {0}, вільно {1}. Звільніть місце."],
+"Запущено предельное число телефонов. Остановите один из них.": ["As many phones are running as possible. Stop one of them.", "Запущено граничну кількість телефонів. Зупиніть один із них."],
+"Для Wi-Fi напрямую сначала добавьте сетевые адаптеры в Windows: кнопка «Добавить адаптеры» слева внизу.": ["Direct Wi-Fi needs network adapters in Windows first: the button “Add adapters” at the bottom left.", "Для прямого Wi-Fi спочатку додайте мережеві адаптери у Windows: кнопка «Додати адаптери» ліворуч унизу."],
+"Не хватает сетевых адаптеров: все $1 заняты. Остановите один из телефонов с Wi-Fi напрямую или добавьте адаптеры слева внизу.": ["Not enough network adapters: all $1 are taken. Stop one of the phones with direct Wi-Fi or add adapters at the bottom left.", "Не вистачає мережевих адаптерів: усі $1 зайняті. Зупиніть один із телефонів з прямим Wi-Fi або додайте адаптери ліворуч унизу."],
+"Адаптеров уже хватает на все телефоны.": ["There are enough adapters for all phones already.", "Адаптерів уже вистачає на всі телефони."],
+"Адаптеры уже добавляются.": ["Adapters are being added already.", "Адаптери вже додаються."],
+"Windows не получила разрешения.": ["Windows did not get permission.", "Windows не отримала дозволу."],
+"Адаптер занят. Остановите телефоны с Wi-Fi напрямую.": ["An adapter is in use. Stop the phones with direct Wi-Fi.", "Адаптер зайнятий. Зупиніть телефони з прямим Wi-Fi."],
+"Такой же драйвер использует другая программа, адаптер «$1». Установка помешала бы ей.": ["Another program uses the same driver, adapter “$1”. The installation would get in its way.", "Такий самий драйвер використовує інша програма, адаптер «$1». Встановлення завадило б їй."],
+"Нужные адреса уже заняты сетью «$1».": ["The addresses needed are taken by the network “$1”.", "Потрібні адреси вже зайняті мережею «$1»."],
+"В Windows уже есть трансляция адресов «$1», а вторую она не разрешает.": ["Windows already has the address translation “$1” and does not allow a second one.", "У Windows уже є трансляція адрес «$1», а другої вона не дозволяє."],
+"Android один раз загрузился с нуля: прошлое состояние сохранил другой движок. Приложения и файлы на месте.": ["Android booted from scratch this once: another engine had saved its state. Apps and files are in place.", "Android один раз завантажився з нуля: попередній стан зберіг інший рушій. Застосунки й файли на місці."],
+"Не хватает сетевых адаптеров, все заняты. До следующего запуска соединения этого телефона открывает Windows, и сайты могут это заметить. Добавить адаптеры можно слева внизу.": ["Not enough network adapters, all are taken. Until the next start Windows opens the connections of this phone, and sites may notice it. Adapters can be added at the bottom left.", "Не вистачає мережевих адаптерів, усі зайняті. До наступного запуску з’єднання цього телефону відкриває Windows, і сайти можуть це помітити. Додати адаптери можна ліворуч унизу."],
+"У телефона нет прокси. Сначала напишите его адрес.": ["The phone has no proxy. Write its address first.", "У телефону немає проксі. Спочатку напишіть його адресу."],
+"Это не похоже на адрес прокси. Пишите так: socks5://логин:пароль@хост:порт или http://…": ["This does not look like a proxy address. Write it like this: socks5://user:password@host:port or http://…", "Це не схоже на адресу проксі. Пишіть так: socks5://логін:пароль@хост:порт або http://…"],
+"Прокси недоступен: $1": ["The proxy cannot be reached: $1", "Проксі недоступний: $1"],
+"Прокси не ответил вовремя.": ["The proxy did not answer in time.", "Проксі не відповів вчасно."],
+"Прокси не принял логин или пароль.": ["The proxy did not accept the user name or password.", "Проксі не прийняв логін або пароль."],
+"Прокси отказался соединять: $1": ["The proxy refused to connect: $1", "Проксі відмовився з’єднувати: $1"],
+"Ответ не похож на прокси $1. Проверьте вид прокси (socks5 или http) и порт.": ["The answer does not look like a $1 proxy. Check the kind of the proxy (socks5 or http) and the port.", "Відповідь не схожа на проксі $1. Перевірте вид проксі (socks5 або http) і порт."],
+"Прокси работает, но его место узнать не удалось. Попробуйте позже или снимите галочку «Язык, время и место по прокси».": ["The proxy works, but its place could not be found. Try later or switch off “Language, time and place by the proxy”.", "Проксі працює, але його місце дізнатися не вдалося. Спробуйте пізніше або вимкніть «Мова, час і місце за проксі»."],
+"Прокси отвечает, но для телефона не подходит: $1": ["The proxy answers but does not suit the phone: $1", "Проксі відповідає, але для телефону не підходить: $1"],
+"Язык, время и место берутся по прокси. Чтобы задать свои, снимите эту галочку в разделе «Прокси».": ["Language, time and place follow the proxy. To set your own, switch this off in the “Proxy” section.", "Мова, час і місце беруться за проксі. Щоб задати свої, вимкніть це в розділі «Проксі»."],
+"Прокси меняет адрес от соединения к соединению. Один из адресов: $1.": ["The proxy changes its address between connections. One of the addresses: $1.", "Проксі змінює адресу від з’єднання до з’єднання. Одна з адрес: $1."],
+"Не удалось запретить загрузки в фоне: телефон может потратить лишний трафик.": ["Downloads in the background could not be stopped: the phone may use extra traffic.", "Не вдалося заборонити завантаження у фоні: телефон може витратити зайвий трафік."],
+"Не удалось провести сеть телефона через прокси: $1": ["The network of the phone could not be led through the proxy: $1", "Не вдалося провести мережу телефону через проксі: $1"],
+"Сетевой адаптер litedroid $1 не работает: $2": ["The network adapter litedroid $1 does not work: $2", "Мережевий адаптер litedroid $1 не працює: $2"],
+"Эмулятор закрылся раньше, чем запустился Android. Подробности: $1": ["The emulator closed before Android started. Details: $1", "Емулятор закрився раніше, ніж запустився Android. Подробиці: $1"],
+"Android не запустился за $1 с. Подробности: $2": ["Android did not start within $1 s. Details: $2", "Android не запустився за $1 с. Подробиці: $2"],
+"Телефон не закрылся вовремя, его пришлось закрыть силой. Последние изменения могли пропасть.": ["The phone did not close in time and had to be closed by force. The latest changes may be lost.", "Телефон не закрився вчасно, його довелося закрити силою. Останні зміни могли зникнути."],
+"Телефон не закрывается даже силой. Завершите его emulator.exe в диспетчере задач.": ["The phone does not close even by force. End its emulator.exe in the Task Manager.", "Телефон не закривається навіть силою. Завершіть його emulator.exe у диспетчері завдань."],
+"Телефон перешёл на порт $1, поэтому Android загружен заново. Приложения и файлы на месте.": ["The phone moved to port $1, so Android booted again. Apps and files are in place.", "Телефон перейшов на порт $1, тому Android завантажено заново. Застосунки й файли на місці."],
+"Образ Android $1 не установлен.": ["The image of Android $1 is not installed.", "Образ Android $1 не встановлено."],
+"$1 вышел с Android $2, версии $3 для него не было.": ["$1 came out with Android $2, there was no version $3 for it.", "$1 вийшов з Android $2, версії $3 для нього не було."],
+"Настоящий $1 никогда не получал Android $2.": ["A real $1 never got Android $2.", "Справжній $1 ніколи не отримував Android $2."],
+"Смена идентификаторов не закончена. Повторите её в меню телефона.": ["The change of identifiers is not finished. Repeat it in the menu of the phone.", "Зміну ідентифікаторів не завершено. Повторіть її в меню телефону."],
+"Остались прежние идентификаторы: $1": ["The old identifiers stayed: $1", "Залишилися попередні ідентифікатори: $1"],
+"Такой модели больше нет.": ["This model is not there any more.", "Такої моделі більше немає."],
+"Эта модель встроена в litedroid. Дайте своей другой id.": ["This model is built into litedroid. Give yours another id.", "Ця модель вбудована в litedroid. Дайте своїй інший id."],
+"Такой id модели не подходит. Нужны строчные латинские буквы, цифры и дефис, до 64 знаков.": ["This model id does not fit. It takes lowercase Latin letters, digits and hyphens, up to 64 characters.", "Такий id моделі не підходить. Потрібні малі латинські літери, цифри й дефіс, до 64 знаків."],
+"Это не описание модели в формате TOML: $1": ["This is not a model description in TOML: $1", "Це не опис моделі у форматі TOML: $1"],
+"Поле $1 в описании модели не подходит: $2": ["The field $1 in the model description does not fit: $2", "Поле $1 в описі моделі не підходить: $2"],
+"Телефон не сообщил то, без чего модель не снять: $1": ["The phone did not tell what a model cannot do without: $1", "Телефон не повідомив те, без чого модель не зняти: $1"],
+"Телефон больше не подключён к компьютеру.": ["The phone is not connected to the computer any more.", "Телефон більше не підключений до комп’ютера."],
+"Телефон не даёт себя читать. Разрешите отладку на его экране.": ["The phone does not let itself be read. Allow debugging on its screen.", "Телефон не дає себе читати. Дозвольте налагодження на його екрані."],
+"Телефон не отвечает. Подключите его заново.": ["The phone does not answer. Connect it again.", "Телефон не відповідає. Підключіть його заново."],
+"Не удалось запустить $1. Проверьте, что Android SDK установлен.": ["Could not run $1. Check that the Android SDK is installed.", "Не вдалося запустити $1. Перевірте, що Android SDK встановлено."],
+"Телефон не ответил за $1 с. Попробуйте ещё раз.": ["The phone did not answer within $1 s. Try again.", "Телефон не відповів за $1 с. Спробуйте ще раз."],
+"Программа $1 не ответила за $2 с. Попробуйте ещё раз.": ["The program $1 did not answer within $2 s. Try again.", "Програма $1 не відповіла за $2 с. Спробуйте ще раз."],
+"Внутренняя ошибка litedroid.": ["Internal error of litedroid.", "Внутрішня помилка litedroid."],
+"выключен": ["off", "вимкнено"],
+"запускается": ["starting", "запускається"],
+"работает": ["running", "працює"],
+"закрылся сам": ["closed by itself", "закрився сам"],
+"не подготовлен": ["not prepared", "не підготовлений"],
+"повреждён": ["damaged", "пошкоджений"],
+"Готово к запуску": ["Ready to start", "Готово до запуску"],
+"Не удалось создать": ["Could not create", "Не вдалося створити"],
+"создание": ["creation", "створення"],
+"Копия готова": ["The copy is ready", "Копія готова"],
+"Не удалось скопировать": ["Could not copy", "Не вдалося скопіювати"],
+"копирование": ["copy", "копіювання"],
+"Запущено": ["Started", "Запущено"],
+"Не удалось запустить": ["Could not start", "Не вдалося запустити"],
+"запуск": ["start", "запуск"],
+"выключаю": ["stopping", "вимикаю"],
+"Выключено": ["Stopped", "Вимкнено"],
+"Не удалось выключить": ["Could not stop", "Не вдалося вимкнути"],
+"остановка": ["stop", "зупинка"],
+"Перезагружено": ["Restarted", "Перезавантажено"],
+"Не удалось перезагрузить": ["Could not restart", "Не вдалося перезавантажити"],
+"перезагрузка": ["restart", "перезавантаження"],
+"Идентификаторы теперь новые": ["The identifiers are new now", "Ідентифікатори тепер нові"],
+"Не удалось сменить идентификаторы": ["Could not change the identifiers", "Не вдалося змінити ідентифікатори"],
+"смена идентификаторов": ["change of identifiers", "зміна ідентифікаторів"],
+"сбрасываю": ["resetting", "скидаю"],
+"Сброшено": ["Reset done", "Скинуто"],
+"Не удалось сбросить": ["Could not reset", "Не вдалося скинути"],
+"сброс": ["reset", "скидання"],
+"Удалено": ["Deleted", "Видалено"],
+"Не удалось удалить": ["Could not delete", "Не вдалося видалити"],
+"удаление": ["deletion", "видалення"],
+"установка APK": ["installation of an APK", "встановлення APK"],
+"нет связи с litedroid": ["no connection to litedroid", "немає зв’язку з litedroid"],
+"ответ с кодом {0}": ["answer with code {0}", "відповідь із кодом {0}"],
+"Ключ доступа не подошёл. Откройте окно заново.": ["The access key did not fit. Open the window again.", "Ключ доступу не підійшов. Відкрийте вікно заново."],
+"Нет ключа доступа. Закройте окно и откройте его заново.": ["There is no access key. Close the window and open it again.", "Немає ключа доступу. Закрийте вікно й відкрийте його заново."],
+"Не удалось получить список: {0}": ["Could not get the list: {0}", "Не вдалося отримати список: {0}"],
+"Нет связи с litedroid. Пробую снова…": ["No connection to litedroid. Trying again…", "Немає зв’язку з litedroid. Пробую знову…"],
+"{0} с": ["{0} s", "{0} с"],
+"{0} мин {1} с": ["{0} min {1} s", "{0} хв {1} с"],
+"Сохранённое состояние не ожило, Android загружен заново. Приложения и файлы на месте.": ["The saved state did not come back, Android booted again. Apps and files are in place.", "Збережений стан не ожив, Android завантажено заново. Застосунки й файли на місці."],
+"Готово": ["Done", "Готово"],
+"не удалось": ["failed", "не вдалося"],
+"Ошибок не было.": ["There were no errors.", "Помилок не було."],
+"Пока ничего не было.": ["Nothing has happened yet.", "Поки нічого не було."],
+"Через прокси: {0}": ["Through the proxy: {0}", "Через проксі: {0}"],
+"Ошибка сети": ["Network error", "Помилка мережі"],
+"Обратите внимание": ["Please note", "Зверніть увагу"],
+"Неизвестно, чем закончилось: {0}": ["It is not known how this ended: {0}", "Невідомо, чим закінчилося: {0}"],
+"Программа litedroid перезапускалась, проверьте телефон.": ["Litedroid was restarted, check the phone.", "Програма litedroid перезапускалася, перевірте телефон."],
+"{0} ГБ": ["{0} GB", "{0} ГБ"],
+"Телефон запускается…": ["The phone is starting…", "Телефон запускається…"],
+"Подождите: {0}.": ["Please wait: {0}.", "Зачекайте: {0}."],
+"Телефон выключен.": ["The phone is off.", "Телефон вимкнено."],
+"Эмулятор закрылся сам, без команды. Телефон можно запустить снова.": ["The emulator closed by itself, without a command. The phone can be started again.", "Емулятор закрився сам, без команди. Телефон можна запустити знову."],
+"Готовлю телефон: {0}.": ["Preparing the phone: {0}.", "Готую телефон: {0}."],
+"Подготовка не закончена. Сбросьте телефон, чтобы начать её заново, или удалите его.": ["The preparation is not finished. Reset the phone to begin again, or delete it.", "Підготовку не завершено. Скиньте телефон, щоб почати її заново, або видаліть його."],
+"Описание телефона не читается. Его можно только удалить.": ["The description of the phone cannot be read. It can only be deleted.", "Опис телефону не читається. Його можна лише видалити."],
+"Новых ошибок из скриптов: {0}": ["New errors from scripts: {0}", "Нових помилок зі скриптів: {0}"],
+"Или перетащите файл на экран телефона.": ["Or drop a file on the screen of the phone.", "Або перетягніть файл на екран телефону."],
+"Устанавливать можно, когда телефон работает.": ["Apps can be installed while the phone is running.", "Встановлювати можна, коли телефон працює."],
+"нет": ["none", "немає"],
+"измеряю": ["measuring", "вимірюю"],
+"не занимает": ["none", "не займає"],
+"Отметить {0}": ["Tick {0}", "Позначити {0}"],
+"Другие действия, {0}": ["More actions, {0}", "Інші дії, {0}"],
+"ядро": ["core", "ядро"],
+"ядра": ["cores", "ядра"],
+"ядер": ["cores", "ядер"],
+"{0}, прокси{1}": ["{0}, proxy{1}", "{0}, проксі{1}"],
+"{0} напрямую": ["{0} direct", "{0} напряму"],
+"Исправить": ["Fix", "Виправити"],
+"Исправляю отпечаток": ["Fixing the fingerprint", "Виправляю відбиток"],
+"TCP-отпечаток Windows": ["TCP fingerprint of Windows", "TCP-відбиток Windows"],
+"{0}, исчезнет после перезагрузки": ["{0}, gone after a restart", "{0}, зникне після перезавантаження"],
+"Соединения открывает Windows, и сайты могут это заметить. С сетевым адаптером их открывает сам Android.": ["Windows opens the connections, and sites may notice it. With a network adapter Android opens them itself.", "З’єднання відкриває Windows, і сайти можуть це помітити. З мережевим адаптером їх відкриває сам Android."],
+"Исправить отпечаток, {0}": ["Fix the fingerprint, {0}", "Виправити відбиток, {0}"],
+"Отпечаток Windows исчезнет со следующего запуска": ["The fingerprint of Windows will be gone from the next start", "Відбиток Windows зникне з наступного запуску"],
+"Не удалось исправить сеть": ["Could not fix the network", "Не вдалося виправити мережу"],
+"{0} на диске": ["{0} on disk", "{0} на диску"],
+"{0} памяти": ["{0} of memory", "{0} пам’яті"],
+"измеряю нагрузку": ["measuring the load", "вимірюю навантаження"],
+"Таких телефонов нет.": ["There are no such phones.", "Таких телефонів немає."],
+"Телефонов пока нет. Нажмите «Создать телефон», чтобы сделать первый.": ["There are no phones yet. Press “Create a phone” to make the first one.", "Телефонів поки немає. Натисніть «Створити телефон», щоб зробити перший."],
+"Загружаю список телефонов…": ["Loading the list of phones…", "Завантажую список телефонів…"],
+"Отмечено: {0}": ["Ticked: {0}", "Позначено: {0}"],
+"{0} из {1}": ["{0} of {1}", "{0} з {1}"],
+"Свободно памяти компьютера": ["Free memory of the computer", "Вільно пам’яті комп’ютера"],
+"телефон": ["phone", "телефон"],
+"телефона": ["phones", "телефони"],
+"телефонов": ["phones", "телефонів"],
+"Хватит ещё на {0} {1}": ["Room for {0} more {1}", "Вистачить ще на {0} {1}"],
+"Ещё на один телефон не хватит": ["No room for another phone", "Ще на один телефон не вистачить"],
+"Работающему телефону нужно {0}": ["A running phone needs {0}", "Телефону, що працює, потрібно {0}"],
+"Свободно на диске": ["Free on the disk", "Вільно на диску"],
+"Добавляю сетевые адаптеры. Windows спросит разрешение.": ["Adding network adapters. Windows will ask for permission.", "Додаю мережеві адаптери. Windows запитає дозвіл."],
+"Добавлю сетевые адаптеры, когда остановите телефоны с Wi-Fi напрямую и закончатся начатые дела.": ["Network adapters will be added once the phones with direct Wi-Fi are stopped and the work under way is done.", "Додам мережеві адаптери, коли зупините телефони з прямим Wi-Fi і завершаться розпочаті справи."],
+"Адаптеры не добавлены. {0}": ["Adapters were not added. {0}", "Адаптери не додано. {0}"],
+"Не хватает сетевых адаптеров: заняты все {0}, без своего {1} {2}.": ["Not enough network adapters: all {0} are taken, {1} {2} without one.", "Не вистачає мережевих адаптерів: зайняті всі {0}, без свого {1} {2}."],
+"Сетевых адаптеров {0} из {1}.": ["Network adapters: {0} of {1}.", "Мережевих адаптерів {0} з {1}."],
+"Адаптеры не добавлены": ["Adapters were not added", "Адаптери не додано"],
+"Создать сетевые адаптеры?": ["Create network adapters?", "Створити мережеві адаптери?"],
+"Они нужны для правильной эмуляции сети: соединения будет открывать сам Android. Без них сайты видят TCP-отпечаток Windows.": ["They are needed to emulate the network properly: Android will open its connections itself. Without them sites see the TCP fingerprint of Windows.", "Вони потрібні для правильної емуляції мережі: з’єднання відкриватиме сам Android. Без них сайти бачать TCP-відбиток Windows."],
+"В Windows появятся драйвер OpenVPN и адаптеры, всего {0}. Нужны права администратора: Windows спросит разрешение.": ["Windows will get an OpenVPN driver and {0} adapters. This needs administrator rights: Windows will ask for permission.", "У Windows з’являться драйвер OpenVPN та адаптери, усього {0}. Потрібні права адміністратора: Windows запитає дозвіл."],
+"Да, создать": ["Yes, create", "Так, створити"],
+"Нет": ["No", "Ні"],
+"Не удалось запомнить ответ": ["Could not remember the answer", "Не вдалося запам’ятати відповідь"],
+"жду картинку": ["waiting for a picture", "чекаю на картинку"],
+"нет картинки": ["no picture", "немає картинки"],
+"Холодный запуск": ["Cold start", "Холодний запуск"],
+"через прокси": ["with the proxy", "через проксі"],
+"Выключить root": ["Switch root off", "Вимкнути root"],
+"Включить root": ["Switch root on", "Увімкнути root"],
+"Запустить без root": ["Start without root", "Запустити без root"],
+"Запустить с root": ["Start with root", "Запустити з root"],
+"Остальное доступно, когда телефон выключен.": ["The rest is available when the phone is off.", "Решта доступна, коли телефон вимкнено."],
+"Новые идентификаторы для {0}?": ["New identifiers for {0}?", "Нові ідентифікатори для {0}?"],
+"Приложения увидят другой телефон: сменятся ANDROID_ID, номер телефона и серийный номер.": ["Apps will see another phone: ANDROID_ID, phone number and serial number will change.", "Застосунки побачать інший телефон: зміняться ANDROID_ID, номер телефону й серійний номер."],
+"Приложения, их данные, файлы и аккаунты останутся. В некоторые приложения может понадобиться войти заново.": ["Apps, their data, files and accounts will stay. Some apps may ask you to sign in again.", "Застосунки, їхні дані, файли й облікові записи залишаться. У деякі застосунки, можливо, доведеться увійти заново."],
+"Это займёт 1–2 минуты. Вернуть прежние идентификаторы нельзя.": ["This takes 1–2 minutes. The old identifiers cannot be brought back.", "Це триватиме 1–2 хвилини. Повернути попередні ідентифікатори не можна."],
+"Сменить": ["Change", "Змінити"],
+"Сбросить {0}?": ["Reset {0}?", "Скинути {0}?"],
+"Пропадут все установленные приложения и их данные, файлы, аккаунты и настройки Android.": ["All installed apps and their data, files, accounts and settings of Android will be lost.", "Зникнуть усі встановлені застосунки та їхні дані, файли, облікові записи й налаштування Android."],
+"Батарея, сеть, движение, поворот, место, маршрут, камера, язык и часовой пояс вернутся к исходным для этой модели.": ["Battery, network, motion, rotation, place, route, camera, language and time zone will return to what this model starts with.", "Батарея, мережа, рух, поворот, місце, маршрут, камера, мова й часовий пояс повернуться до початкових для цієї моделі."],
+"Останутся имя, модель, версия Android и объём памяти. Подготовка займёт несколько минут. Отменить сброс нельзя.": ["Name, model, version of Android and amount of memory will stay. Preparation takes a few minutes. A reset cannot be undone.", "Залишаться назва, модель, версія Android та обсяг пам’яті. Підготовка триватиме кілька хвилин. Скасувати скидання не можна."],
+"Сбросить": ["Reset", "Скинути"],
+"Удалить {0}?": ["Delete {0}?", "Видалити {0}?"],
+"Телефон исчезнет с диска целиком": ["The phone will be gone from the disk completely", "Телефон зникне з диска повністю"],
+"Удалить телефоны: {0}?": ["Delete phones: {0}?", "Видалити телефони: {0}?"],
+"{0}: исчезнут с диска целиком": ["{0}: will be gone from the disk completely", "{0}: зникнуть з диска повністю"],
+"{0}: приложения и их данные, файлы, аккаунты, сохранённое состояние, настройки, маршрут и картинки камеры.": ["{0}: apps and their data, files, accounts, saved state, settings, route and camera pictures.", "{0}: застосунки та їхні дані, файли, облікові записи, збережений стан, налаштування, маршрут і картинки камери."],
+"Вернуть нельзя. Другие телефоны не изменятся.": ["This cannot be undone. Other phones do not change.", "Повернути не можна. Інші телефони не зміняться."],
+"Удалить": ["Delete", "Видалити"],
+"У нескольких телефонов номера будут случайные, у каждого свой.": ["Several phones get random numbers, each its own.", "У кількох телефонів номери будуть випадкові, у кожного свій."],
+"Его увидят приложения с разрешением. Настоящие звонки и SMS на него не придут.": ["Apps with permission will see it. Real calls and SMS will not arrive.", "Його побачать застосунки з дозволом. Справжні дзвінки та SMS на нього не надійдуть."],
+"Один на всех или свой для каждого телефона, по одному на строку.": ["One for all, or one for each phone, one per line.", "Один на всіх або свій для кожного телефону, по одному на рядок."],
+"Например socks5://логин:пароль@хост:порт. Язык, время и место телефон возьмёт по нему.": ["For example socks5://user:password@host:port. The phone takes language, time and place from it.", "Наприклад socks5://логін:пароль@хост:порт. Мову, час і місце телефон візьме за ним."],
+"Получатся: {0}.": ["You will get: {0}.", "Вийдуть: {0}."],
+"{0} (не получал)": ["{0} (never got it)", "{0} (не отримував)"],
+"Этой модели нужен Android {0} или новее, а такой образ не установлен.": ["This model needs Android {0} or newer, and no such image is installed.", "Цій моделі потрібен Android {0} або новіший, а такий образ не встановлено."],
+"Настоящий {0} не получал Android {1}, последняя версия у него {2}.": ["A real {0} never got Android {1}, its last version is {2}.", "Справжній {0} не отримував Android {1}, остання версія в нього {2}."],
+"Не удалось получить список моделей: {0}": ["Could not get the list of models: {0}", "Не вдалося отримати список моделей: {0}"],
+"Вместе с номером имя длиннее {0} знака, сократите его.": ["With the number the name is longer than {0} characters, make it shorter.", "Разом із номером назва довша за {0} знак, скоротіть її."],
+"В номере телефона должно быть от 3 до 15 цифр, впереди можно поставить +.": ["A phone number has 3 to 15 digits, with an optional + in front.", "У номері телефону має бути від 3 до 15 цифр, попереду можна поставити +."],
+"Телефонов {0}, а прокси {1}. Нужен один на всех или по одному на каждый.": ["{0} phones, but {1} proxies. One for all or one for each is needed.", "Телефонів {0}, а проксі {1}. Потрібен один на всіх або по одному на кожен."],
+"Не удалось создать {0}. {1}": ["Could not create {0}. {1}", "Не вдалося створити {0}. {1}"],
+"Копия телефона {0}": ["Copy of {0}", "Копія телефону {0}"],
+"Подождите, {0} занят: {1}.": ["Please wait, {0} is busy: {1}.", "Зачекайте, {0} зайнятий: {1}."],
+"{0} сейчас работает. Копию можно сделать только с выключенного телефона.": ["{0} is running now. Only a phone that is off can be copied.", "{0} зараз працює. Копію можна зробити лише з вимкненого телефону."],
+"своя": ["own", "своя"],
+"Сохранить в файл: {0}": ["Save to a file: {0}", "Зберегти у файл: {0}"],
+"Удалить модель: {0}": ["Delete the model: {0}", "Видалити модель: {0}"],
+"Не удалось сохранить {0}": ["Could not save {0}", "Не вдалося зберегти {0}"],
+"Не удалось получить список моделей": ["Could not get the list of models", "Не вдалося отримати список моделей"],
+"Не удалось загрузить {0}": ["Could not load {0}", "Не вдалося завантажити {0}"],
+"Дополнена": ["Completed", "Доповнено"],
+"Заменена": ["Replaced", "Замінено"],
+"Добавлена": ["Added", "Додано"],
+"{0} модель {1}, {2}.": ["{0}: model {1}, {2}.", "{0} модель {1}, {2}."],
+"Удалить модель {0}?": ["Delete the model {0}?", "Видалити модель {0}?"],
+"Телефоны, уже созданные по ней, останутся и будут работать.": ["Phones already made from it stay and go on working.", "Телефони, вже створені за нею, залишаться й працюватимуть."],
+"Чтобы вернуть модель, её придётся снять с телефона ещё раз или загрузить из сохранённого файла.": ["To get the model back you will have to read it from the phone again or load it from a saved file.", "Щоб повернути модель, її доведеться зняти з телефону ще раз або завантажити зі збереженого файлу."],
+"Не удалось удалить {0}": ["Could not delete {0}", "Не вдалося видалити {0}"],
+"Удалена модель {0}, {1}.": ["Deleted the model {0}, {1}.", "Видалено модель {0}, {1}."],
+"Подключён": ["Connected", "Підключено"],
+"Разрешите отладку на экране телефона": ["Allow debugging on the screen of the phone", "Дозвольте налагодження на екрані телефону"],
+"Не отвечает. Переподключите кабель": ["Does not answer. Plug the cable in again", "Не відповідає. Перепідключіть кабель"],
+"Ищу телефоны…": ["Looking for phones…", "Шукаю телефони…"],
+"Не удалось получить список телефонов: {0}": ["Could not get the list of phones: {0}", "Не вдалося отримати список телефонів: {0}"],
+"Снять": ["Read", "Зняти"],
+"Читаю описание модели…": ["Reading the description of the model…", "Читаю опис моделі…"],
+"Пока ни одного. Если телефон подключён, но здесь не появляется, попробуйте другой кабель: некоторые только заряжают. Иногда нужен USB-драйвер от производителя телефона.": ["None yet. If a phone is connected but does not show up here, try another cable: some only charge. Sometimes a USB driver from the maker of the phone is needed.", "Поки жодного. Якщо телефон підключено, але тут він не з’являється, спробуйте інший кабель: деякі лише заряджають. Іноді потрібен USB-драйвер від виробника телефону."],
+"Не удалось снять модель. {0}": ["Could not read the model. {0}", "Не вдалося зняти модель. {0}"],
+"Модель обновлена": ["Model updated", "Модель оновлено"],
+"Модель снята": ["Model read", "Модель знято"],
+"{0}, экран {1}×{2}, Android {3}": ["{0}, screen {1}×{2}, Android {3}", "{0}, екран {1}×{2}, Android {3}"],
+"Создать (несколько минут), запустить, остановить, удалить": ["Create (a few minutes), start, stop, delete", "Створити (кілька хвилин), запустити, зупинити, видалити"],
+"Скопировать {0}": ["Copy the {0}", "Скопіювати {0}"],
+"Скопировано": ["Copied", "Скопійовано"],
+"Не вышло": ["Did not work", "Не вийшло"],
+"место неизвестно": ["place unknown", "місце невідоме"],
+"Через него пойдёт всё, что отправляет телефон. Если прокси не работает, телефон не запустится.": ["Everything the phone sends goes through it. If the proxy does not work, the phone will not start.", "Через нього піде все, що надсилає телефон. Якщо проксі не працює, телефон не запуститься."],
+"Программы Google не качают в фоне, приложения видят платную сеть.": ["Google apps do not download in the background, and apps see a metered network.", "Програми Google не завантажують у фоні, застосунки бачать платну мережу."],
+"Google качает через прокси, как на обычном телефоне: на новом телефоне это сотни мегабайт.": ["Google downloads through the proxy as on an ordinary phone: on a new phone that is hundreds of megabytes.", "Google завантажує через проксі, як на звичайному телефоні: на новому телефоні це сотні мегабайтів."],
+"Сначала добавьте сетевые адаптеры в Windows: кнопка слева внизу.": ["Add network adapters to Windows first: the button at the bottom left.", "Спочатку додайте мережеві адаптери у Windows: кнопка ліворуч унизу."],
+"Подействует, когда телефон работает без прокси.": ["Takes effect when the phone runs without a proxy.", "Подіє, коли телефон працює без проксі."],
+"Соединения открывает сам Android, и сайты видят телефон, а не Windows. Действует после перезагрузки, она займёт около полминуты.": ["Android opens the connections itself, and sites see a phone, not Windows. Takes effect after a restart, which needs about half a minute.", "З’єднання відкриває сам Android, і сайти бачать телефон, а не Windows. Діє після перезавантаження, воно триватиме близько пів хвилини."],
+"{0}: число не меньше {1}": ["{0}: a number of at least {1}", "{0}: число не менше {1}"],
+"{0}: число от {1} до {2}": ["{0}: a number from {1} to {2}", "{0}: число від {1} до {2}"],
+"Вставьте адрес прокси": ["Paste the address of the proxy", "Вставте адресу проксі"],
+"Скорость": ["Speed", "Швидкість"],
+"Направление": ["Direction", "Напрямок"],
+"Напишите язык и страну, например uk-UA": ["Write a language and a country, for example uk-UA", "Напишіть мову й країну, наприклад uk-UA"],
+"идёт": ["under way", "триває"],
+"не идёт": ["not started", "не триває"],
+"свой файл": ["your file", "свій файл"],
+"комната эмулятора": ["the room of the emulator", "кімната емулятора"],
+"Показывает: {0}": ["Shows: {0}", "Показує: {0}"],
+"Запуск": ["Start", "Запуск"],
+"Сейчас работает без прокси.": ["Running without a proxy now.", "Зараз працює без проксі."],
+"Сейчас работает через прокси: {0}.": ["Running through a proxy now: {0}.", "Зараз працює через проксі: {0}."],
+"Сейчас работает через прокси.": ["Running through a proxy now.", "Зараз працює через проксі."],
+"При последнем запуске: {0}.": ["At the last start: {0}.", "Під час останнього запуску: {0}."],
+"Не удалось изменить": ["Could not change", "Не вдалося змінити"],
+"Напишите адрес прокси": ["Write the address of the proxy", "Напишіть адресу проксі"],
+"Проверяю…": ["Checking…", "Перевіряю…"],
+". Адрес меняется от соединения к соединению": [". The address changes between connections", ". Адреса змінюється від з’єднання до з’єднання"],
+"Прокси работает": ["The proxy works", "Проксі працює"],
+"Прокси не прошёл проверку": ["The proxy did not pass the check", "Проксі не пройшов перевірку"],
+"файл не выбран": ["no file chosen", "файл не вибрано"],
+"загружаю маршрут": ["loading the route", "завантажую маршрут"],
+"Маршрут не принят": ["The route was not accepted", "Маршрут не прийнято"],
+"Маршрут начат, примерно на {0} мин": ["The route has begun, about {0} min", "Маршрут розпочато, приблизно на {0} хв"],
+"Маршрут начнётся при запуске, примерно на {0} мин": ["The route will begin at the start, about {0} min", "Маршрут почнеться під час запуску, приблизно на {0} хв"],
+"меняю картинку камеры": ["changing the camera picture", "змінюю картинку камери"],
+"Камера не приняла файл": ["The camera did not accept the file", "Камера не прийняла файл"],
+"Камера показывает {0}": ["The camera shows {0}", "Камера показує {0}"],
+"Камера покажет {0} при запуске": ["The camera will show {0} after the start", "Камера покаже {0} під час запуску"],
+"возвращаю комнату": ["bringing back the room", "повертаю кімнату"],
+"Не удалось вернуть комнату": ["Could not bring back the room", "Не вдалося повернути кімнату"],
+"{0}: это не APK, установка пропущена": ["{0}: this is not an APK, skipped", "{0}: це не APK, встановлення пропущено"],
+"{0} не установлен": ["{0} was not installed", "{0} не встановлено"],
+"Телефон выключен или занят.": ["The phone is off or busy.", "Телефон вимкнено або зайнятий."],
+"устанавливаю {0}": ["installing {0}", "встановлюю {0}"],
+"Не удалось установить {0}": ["Could not install {0}", "Не вдалося встановити {0}"],
+"Установлено, {0}": ["Installed, {0}", "Встановлено, {0}"],
+"Отпустите, чтобы установить APK на {0}": ["Drop it to install the APK on {0}", "Відпустіть, щоб встановити APK на {0}"],
+"Снимок не получился": ["The screenshot did not work", "Знімок не вийшов"],
+"Экран не показать: WebGL недоступен.": ["The screen cannot be shown: WebGL is not available.", "Екран не показати: WebGL недоступний."],
+"Подключаюсь к экрану…": ["Connecting to the screen…", "Підключаюся до екрана…"],
+"Ошибка экрана": ["Screen error", "Помилка екрана"],
+"Связь с экраном прервалась, подключаюсь снова…{0}": ["The connection to the screen broke, connecting again…{0}", "Зв’язок з екраном перервався, підключаюся знову…{0}"],
+"Кнопка не сработала": ["The button did not work", "Кнопка не спрацювала"],
+"Не удалось запомнить язык": ["Could not remember the language", "Не вдалося запам’ятати мову"]
+}
+</script>
+
 <script>
 "use strict";
+
+/* ---------- Language ---------- */
+
+/* The Russian text is the key to the others, see <script id="words">; words.py checks them. */
+const LOCALES = { en: "en-GB", uk: "uk", ru: "ru" };
+const LANGUAGE = (() => {
+  let kept = null;
+  try {
+    kept = localStorage.getItem("litedroid-language");
+  } catch { /* storage may be forbidden */ }
+  const system = navigator.language.slice(0, 2);
+  return [kept, system].find((language) => Object.hasOwn(LOCALES, language)) ?? "en";
+})();
+const LOCALE = LOCALES[LANGUAGE];
+const WORDS = JSON.parse(document.getElementById("words").textContent);
+
+/** A text in the chosen language: t("...") or t`... ${value}`. */
+function t(text, ...values) {
+  const key = typeof text === "string" ? text : text.reduce((all, part, index) => `${all}{${index - 1}}${part}`);
+  const words = LANGUAGE === "ru" ? key : WORDS[key]?.[LANGUAGE === "en" ? 0 : 1] ?? key;
+  return values.length ? words.replace(/\{(\d)\}/g, (_, index) => values[index]) : words;
+}
+
+document.documentElement.lang = LANGUAGE;
+if (LANGUAGE !== "ru") {
+  const nodes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (nodes.nextNode()) {
+    const node = nodes.currentNode;
+    if (!/[а-яё]/i.test(node.data) || node.parentElement.closest("script, [translate=no]")) continue;
+    const [, before, text, after] = node.data.match(/^(\s*)(.*?)(\s*)$/s);
+    node.data = before + t(text.replace(/\s+/g, " ")) + after;
+  }
+  for (const name of ["title", "placeholder", "aria-label", "data-what"]) {
+    for (const node of document.querySelectorAll(`[${name}]`)) node.setAttribute(name, t(node.getAttribute(name)));
+  }
+}
 
 const POLL_MS = 1500;
 const JOURNAL_ROWS = 200;
 
-/* What the server says about long work, in Russian. Anything else is shown as is. */
+/* What the server says about long work. Anything else is shown as is. */
 const BUSY_TEXT = new Map([
-  ["creating", "создаю телефон"],
-  ["copying", "создаю копию"],
-  ["being copied", "копируется"],
-  ["waiting for its turn", "ждёт очереди"],
-  ["waiting for the network adapters", "ждёт сетевые адаптеры"],
-  ["starting", "запускаю"],
-  ["restarting", "перезагружаю"],
-  ["checking the proxy", "проверяю прокси"],
-  ["erasing", "стираю данные"],
-  ["deleting", "удаляю"],
-  ["installing an app", "устанавливаю приложение"],
-  ["first start of Android, this takes one to three minutes", "первый запуск Android, это 1–3 минуты"],
-  ["waiting for Android to calm down", "Android заканчивает настройку"],
-  ["saving the state", "сохраняю состояние"],
-  ["giving it identifiers of its own", "меняю идентификаторы"],
-  ["giving it identifiers of its own, this takes a minute or two", "меняю идентификаторы, это 1–2 минуты"],
+  ["creating", t("создаю телефон")],
+  ["copying", t("создаю копию")],
+  ["being copied", t("копируется")],
+  ["waiting for its turn", t("ждёт очереди")],
+  ["waiting for the network adapters", t("ждёт сетевые адаптеры")],
+  ["starting", t("запускаю")],
+  ["restarting", t("перезагружаю")],
+  ["checking the proxy", t("проверяю прокси")],
+  ["erasing", t("стираю данные")],
+  ["deleting", t("удаляю")],
+  ["installing an app", t("устанавливаю приложение")],
+  ["first start of Android, this takes one to three minutes", t("первый запуск Android, это 1–3 минуты")],
+  ["waiting for Android to calm down", t("Android заканчивает настройку")],
+  ["saving the state", t("сохраняю состояние")],
+  ["giving it identifiers of its own", t("меняю идентификаторы")],
+  ["giving it identifiers of its own, this takes a minute or two", t("меняю идентификаторы, это 1–2 минуты")],
 ]);
 /* The same for refusals and warnings. */
 const SERVER_TEXT = [
-  [/^phone "[^"]*" already exists$/, "Телефон с таким именем уже есть."],
-  [/^bad phone name .*$/s, "Такое имя не подходит. Нужны строчные латинские буквы, цифры и дефис, до 31 знака."],
-  [/^there is no phone .*$/, "Такого телефона больше нет."],
-  [/^phone "[^"]*" is busy: (.*)$/, (_, work) => `Телефон занят: ${BUSY_TEXT.get(work) ?? work}.`],
-  [/^phone "[^"]*" is busy with another litedroid command$/, "Телефон занят другой командой litedroid."],
-  [/^phone "[^"]*" is running on port \d+; stop it first$/, "Телефон работает. Сначала остановите его."],
-  [/^phone "[^"]*" is not running; start it first$/, "Телефон выключен. Сначала запустите его."],
-  [/^phone "[^"]*" is not prepared yet.*$/, "Телефон не подготовлен. Сбросьте его, чтобы начать подготовку заново."],
-  [/^not enough resources: (\d+) MB of memory needed, (\d+) MB free.*$/, (_, need, free) => `Мало ресурсов, запустить невозможно: нужно ${gigabytes(need)} памяти, доступно ${gigabytes(free)}. Остановите другой телефон или закройте лишние программы.`],
-  [/^not enough resources: (\d+) MB of disk space needed, (\d+) MB free$/, (_, need, free) => `Мало ресурсов: на диске нужно ${gigabytes(need)}, свободно ${gigabytes(free)}. Освободите место.`],
-  [/^no free port between .*$/, "Запущено предельное число телефонов. Остановите один из них."],
-  [/^the direct network needs adapters in Windows; .*$/, "Для Wi-Fi напрямую сначала добавьте сетевые адаптеры в Windows: кнопка «Добавить адаптеры» слева внизу."],
-  [/^none of the (\d+) network adapters is free; .*$/, "Не хватает сетевых адаптеров: все $1 заняты. Остановите один из телефонов с Wi-Fi напрямую или добавьте адаптеры слева внизу."],
-  [/^there are as many network adapters as phones can run$/, "Адаптеров уже хватает на все телефоны."],
-  [/^network adapters are being added already$/, "Адаптеры уже добавляются."],
-  [/^Windows was not allowed to add or remove adapters$/, "Windows не получила разрешения."],
-  [/^an adapter is in use; .*$/, "Адаптер занят. Остановите телефоны с Wi-Fi напрямую."],
-  [/^'(.*)' of another program uses the same driver .*$/, "Такой же драйвер использует другая программа, адаптер «$1». Установка помешала бы ей."],
-  [/^the network of '(.*)' has the addresses needed here$/, "Нужные адреса уже заняты сетью «$1»."],
-  [/^Windows allows one address translation, and '(.*)' is already there$/, "В Windows уже есть трансляция адресов «$1», а вторую она не разрешает."],
-  [/^Android booted from scratch this once: .*$/, "Android один раз загрузился с нуля: прошлое состояние сохранил другой движок. Приложения и файлы на месте."],
-  [/^no network adapter was free, .*$/, "Не хватает сетевых адаптеров, все заняты. До следующего запуска соединения этого телефона открывает Windows, и сайты могут это заметить. Добавить адаптеры можно слева внизу."],
-  [/^this phone has no proxy; .*$/, "У телефона нет прокси. Сначала напишите его адрес."],
-  [/^not a proxy: .*$/s, "Это не похоже на адрес прокси. Пишите так: socks5://логин:пароль@хост:порт или http://…"],
-  [/^the proxy cannot be reached: (.*)$/s, "Прокси недоступен: $1"],
-  [/^the proxy did not answer in time$/, "Прокси не ответил вовремя."],
-  [/^the proxy refused the user name or the password$/, "Прокси не принял логин или пароль."],
-  [/^the proxy refused the connection \((.*)\)$/s, "Прокси отказался соединять: $1"],
-  [/^the proxy answered something else, is it really (\w+)\?$/, "Ответ не похож на прокси $1. Проверьте вид прокси (socks5 или http) и порт."],
-  [/^the proxy works, but nobody knows where it is; .*$/, "Прокси работает, но его место узнать не удалось. Попробуйте позже или снимите галочку «Язык, время и место по прокси»."],
-  [/^the proxy works, but (.*)$/s, "Прокси отвечает, но для телефона не подходит: $1"],
-  [/^language, time zone and place follow the proxy of this phone; .*$/, "Язык, время и место берутся по прокси. Чтобы задать свои, снимите эту галочку в разделе «Прокси»."],
-  [/^the proxy changes its address between connections, (\S+) is one of them$/, "Прокси меняет адрес от соединения к соединению. Один из адресов: $1."],
-  [/^downloads in the background: .*$/, "Не удалось запретить загрузки в фоне: телефон может потратить лишний трафик."],
-  [/^the way to the proxy does not work: (.*)$/s, "Не удалось провести сеть телефона через прокси: $1"],
-  [/^network adapter (\d+) does not work: (.*)$/s, "Сетевой адаптер litedroid $1 не работает: $2"],
-  [/^the emulator closed before Android started, see (.*)$/, "Эмулятор закрылся раньше, чем запустился Android. Подробности: $1"],
-  [/^Android did not start within (\d+) s, see (.*)$/, "Android не запустился за $1 с. Подробности: $2"],
-  [/^phone "[^"]*" did not close in time and was ended by force.*$/, "Телефон не закрылся вовремя, его пришлось закрыть силой. Последние изменения могли пропасть."],
-  [/^phone "[^"]*" could not be closed even by force.*$/, "Телефон не закрывается даже силой. Завершите его emulator.exe в диспетчере задач."],
-  [/^the phone moved to port (\d+), .*$/, "Телефон перешёл на порт $1, поэтому Android загружен заново. Приложения и файлы на месте."],
-  [/^Android (\d+) is not installed.*$/s, "Образ Android $1 не установлен."],
-  [/^(.*) came out with Android (\d+), there was no Android (\d+) for it$/, "$1 вышел с Android $2, версии $3 для него не было."],
-  [/^a real (.*) never had Android (\d+)$/, "Настоящий $1 никогда не получал Android $2."],
-  [/^the change of identifiers was not finished; .*$/, "Смена идентификаторов не закончена. Повторите её в меню телефона."],
-  [/^the identifiers stayed: (.*)$/s, "Остались прежние идентификаторы: $1"],
-  [/^there is no profile .*$/, "Такой модели больше нет."],
-  [/^profile .* belongs to litedroid itself; .*$/, "Эта модель встроена в litedroid. Дайте своей другой id."],
-  [/^bad profile id .*$/, "Такой id модели не подходит. Нужны строчные латинские буквы, цифры и дефис, до 64 знаков."],
-  [/^profile is not valid TOML: (.*)$/s, "Это не описание модели в формате TOML: $1"],
-  [/^profile field (`[^`]*`) (.*)$/, "Поле $1 в описании модели не подходит: $2"],
-  [/^the phone did not tell its (.*)$/, "Телефон не сообщил то, без чего модель не снять: $1"],
-  [/^no phone .* is attached to the computer; .*$/, "Телефон больше не подключён к компьютеру."],
-  [/^phone .* does not let itself be read; .*$/, "Телефон не даёт себя читать. Разрешите отладку на его экране."],
-  [/^phone .* does not answer; attach it again$/, "Телефон не отвечает. Подключите его заново."],
-  [/^cannot run (.*?): .*$/s, "Не удалось запустить $1. Проверьте, что Android SDK установлен."],
-  [/^the phone did not answer within (\d+) s$/, "Телефон не ответил за $1 с. Попробуйте ещё раз."],
-  [/^(.*) did not answer within (\d+) s$/, "Программа $1 не ответила за $2 с. Попробуйте ещё раз."],
-  [/^litedroid failed while doing this$/, "Внутренняя ошибка litedroid."],
+  [/^phone "[^"]*" already exists$/, t("Телефон с таким именем уже есть.")],
+  [/^bad phone name .*$/s, t("Такое имя не подходит. Нужны строчные латинские буквы, цифры и дефис, до 31 знака.")],
+  [/^there is no phone .*$/, t("Такого телефона больше нет.")],
+  [/^phone "[^"]*" is busy: (.*)$/, (_, work) => t`Телефон занят: ${BUSY_TEXT.get(work) ?? work}.`],
+  [/^phone "[^"]*" is busy with another litedroid command$/, t("Телефон занят другой командой litedroid.")],
+  [/^phone "[^"]*" is running on port \d+; stop it first$/, t("Телефон работает. Сначала остановите его.")],
+  [/^phone "[^"]*" is not running; start it first$/, t("Телефон выключен. Сначала запустите его.")],
+  [/^phone "[^"]*" is not prepared yet.*$/, t("Телефон не подготовлен. Сбросьте его, чтобы начать подготовку заново.")],
+  [/^not enough resources: (\d+) MB of memory needed, (\d+) MB free.*$/, (_, need, free) => t`Мало ресурсов, запустить невозможно: нужно ${gigabytes(need)} памяти, доступно ${gigabytes(free)}. Остановите другой телефон или закройте лишние программы.`],
+  [/^not enough resources: (\d+) MB of disk space needed, (\d+) MB free$/, (_, need, free) => t`Мало ресурсов: на диске нужно ${gigabytes(need)}, свободно ${gigabytes(free)}. Освободите место.`],
+  [/^no free port between .*$/, t("Запущено предельное число телефонов. Остановите один из них.")],
+  [/^the direct network needs adapters in Windows; .*$/, t("Для Wi-Fi напрямую сначала добавьте сетевые адаптеры в Windows: кнопка «Добавить адаптеры» слева внизу.")],
+  [/^none of the (\d+) network adapters is free; .*$/, t("Не хватает сетевых адаптеров: все $1 заняты. Остановите один из телефонов с Wi-Fi напрямую или добавьте адаптеры слева внизу.")],
+  [/^there are as many network adapters as phones can run$/, t("Адаптеров уже хватает на все телефоны.")],
+  [/^network adapters are being added already$/, t("Адаптеры уже добавляются.")],
+  [/^Windows was not allowed to add or remove adapters$/, t("Windows не получила разрешения.")],
+  [/^an adapter is in use; .*$/, t("Адаптер занят. Остановите телефоны с Wi-Fi напрямую.")],
+  [/^'(.*)' of another program uses the same driver .*$/, t("Такой же драйвер использует другая программа, адаптер «$1». Установка помешала бы ей.")],
+  [/^the network of '(.*)' has the addresses needed here$/, t("Нужные адреса уже заняты сетью «$1».")],
+  [/^Windows allows one address translation, and '(.*)' is already there$/, t("В Windows уже есть трансляция адресов «$1», а вторую она не разрешает.")],
+  [/^Android booted from scratch this once: .*$/, t("Android один раз загрузился с нуля: прошлое состояние сохранил другой движок. Приложения и файлы на месте.")],
+  [/^no network adapter was free, .*$/, t("Не хватает сетевых адаптеров, все заняты. До следующего запуска соединения этого телефона открывает Windows, и сайты могут это заметить. Добавить адаптеры можно слева внизу.")],
+  [/^this phone has no proxy; .*$/, t("У телефона нет прокси. Сначала напишите его адрес.")],
+  [/^not a proxy: .*$/s, t("Это не похоже на адрес прокси. Пишите так: socks5://логин:пароль@хост:порт или http://…")],
+  [/^the proxy cannot be reached: (.*)$/s, t("Прокси недоступен: $1")],
+  [/^the proxy did not answer in time$/, t("Прокси не ответил вовремя.")],
+  [/^the proxy refused the user name or the password$/, t("Прокси не принял логин или пароль.")],
+  [/^the proxy refused the connection \((.*)\)$/s, t("Прокси отказался соединять: $1")],
+  [/^the proxy answered something else, is it really (\w+)\?$/, t("Ответ не похож на прокси $1. Проверьте вид прокси (socks5 или http) и порт.")],
+  [/^the proxy works, but nobody knows where it is; .*$/, t("Прокси работает, но его место узнать не удалось. Попробуйте позже или снимите галочку «Язык, время и место по прокси».")],
+  [/^the proxy works, but (.*)$/s, t("Прокси отвечает, но для телефона не подходит: $1")],
+  [/^language, time zone and place follow the proxy of this phone; .*$/, t("Язык, время и место берутся по прокси. Чтобы задать свои, снимите эту галочку в разделе «Прокси».")],
+  [/^the proxy changes its address between connections, (\S+) is one of them$/, t("Прокси меняет адрес от соединения к соединению. Один из адресов: $1.")],
+  [/^downloads in the background: .*$/, t("Не удалось запретить загрузки в фоне: телефон может потратить лишний трафик.")],
+  [/^the way to the proxy does not work: (.*)$/s, t("Не удалось провести сеть телефона через прокси: $1")],
+  [/^network adapter (\d+) does not work: (.*)$/s, t("Сетевой адаптер litedroid $1 не работает: $2")],
+  [/^the emulator closed before Android started, see (.*)$/, t("Эмулятор закрылся раньше, чем запустился Android. Подробности: $1")],
+  [/^Android did not start within (\d+) s, see (.*)$/, t("Android не запустился за $1 с. Подробности: $2")],
+  [/^phone "[^"]*" did not close in time and was ended by force.*$/, t("Телефон не закрылся вовремя, его пришлось закрыть силой. Последние изменения могли пропасть.")],
+  [/^phone "[^"]*" could not be closed even by force.*$/, t("Телефон не закрывается даже силой. Завершите его emulator.exe в диспетчере задач.")],
+  [/^the phone moved to port (\d+), .*$/, t("Телефон перешёл на порт $1, поэтому Android загружен заново. Приложения и файлы на месте.")],
+  [/^Android (\d+) is not installed.*$/s, t("Образ Android $1 не установлен.")],
+  [/^(.*) came out with Android (\d+), there was no Android (\d+) for it$/, t("$1 вышел с Android $2, версии $3 для него не было.")],
+  [/^a real (.*) never had Android (\d+)$/, t("Настоящий $1 никогда не получал Android $2.")],
+  [/^the change of identifiers was not finished; .*$/, t("Смена идентификаторов не закончена. Повторите её в меню телефона.")],
+  [/^the identifiers stayed: (.*)$/s, t("Остались прежние идентификаторы: $1")],
+  [/^there is no profile .*$/, t("Такой модели больше нет.")],
+  [/^profile .* belongs to litedroid itself; .*$/, t("Эта модель встроена в litedroid. Дайте своей другой id.")],
+  [/^bad profile id .*$/, t("Такой id модели не подходит. Нужны строчные латинские буквы, цифры и дефис, до 64 знаков.")],
+  [/^profile is not valid TOML: (.*)$/s, t("Это не описание модели в формате TOML: $1")],
+  [/^profile field (`[^`]*`) (.*)$/, t("Поле $1 в описании модели не подходит: $2")],
+  [/^the phone did not tell its (.*)$/, t("Телефон не сообщил то, без чего модель не снять: $1")],
+  [/^no phone .* is attached to the computer; .*$/, t("Телефон больше не подключён к компьютеру.")],
+  [/^phone .* does not let itself be read; .*$/, t("Телефон не даёт себя читать. Разрешите отладку на его экране.")],
+  [/^phone .* does not answer; attach it again$/, t("Телефон не отвечает. Подключите его заново.")],
+  [/^cannot run (.*?): .*$/s, t("Не удалось запустить $1. Проверьте, что Android SDK установлен.")],
+  [/^the phone did not answer within (\d+) s$/, t("Телефон не ответил за $1 с. Попробуйте ещё раз.")],
+  [/^(.*) did not answer within (\d+) s$/, t("Программа $1 не ответила за $2 с. Попробуйте ещё раз.")],
+  [/^litedroid failed while doing this$/, t("Внутренняя ошибка litedroid.")],
 ];
 const STATES = {
-  stopped: ["выключен", ""],
-  starting: ["запускается", "wait"],
-  running: ["работает", "good"],
-  exited: ["закрылся сам", "bad"],
-  unready: ["не подготовлен", "bad"],
-  damaged: ["повреждён", "bad"],
+  stopped: [t("выключен"), ""],
+  starting: [t("запускается"), "wait"],
+  running: [t("работает"), "good"],
+  exited: [t("закрылся сам"), "bad"],
+  unready: [t("не подготовлен"), "bad"],
+  damaged: [t("повреждён"), "bad"],
 };
 /** Long work by the server's names: what is going on, how it ended, how the journal calls it. */
 const ACTIONS = {
-  create: { now: "создаю телефон", done: "Готово к запуску", failed: "Не удалось создать", title: "создание" },
-  copy: { now: "создаю копию", done: "Копия готова", failed: "Не удалось скопировать", title: "копирование" },
-  start: { now: "запускаю", done: "Запущено", failed: "Не удалось запустить", title: "запуск" },
-  stop: { now: "выключаю", done: "Выключено", failed: "Не удалось выключить", title: "остановка" },
-  restart: { now: "перезагружаю", done: "Перезагружено", failed: "Не удалось перезагрузить", title: "перезагрузка" },
-  renew: { now: "меняю идентификаторы", done: "Идентификаторы теперь новые", failed: "Не удалось сменить идентификаторы", title: "смена идентификаторов" },
-  reset: { now: "сбрасываю", done: "Сброшено", failed: "Не удалось сбросить", title: "сброс" },
-  delete: { now: "удаляю", done: "Удалено", failed: "Не удалось удалить", title: "удаление" },
-  install: { title: "установка APK" },
+  create: { now: t("создаю телефон"), done: t("Готово к запуску"), failed: t("Не удалось создать"), title: t("создание") },
+  copy: { now: t("создаю копию"), done: t("Копия готова"), failed: t("Не удалось скопировать"), title: t("копирование") },
+  start: { now: t("запускаю"), done: t("Запущено"), failed: t("Не удалось запустить"), title: t("запуск") },
+  stop: { now: t("выключаю"), done: t("Выключено"), failed: t("Не удалось выключить"), title: t("остановка") },
+  restart: { now: t("перезагружаю"), done: t("Перезагружено"), failed: t("Не удалось перезагрузить"), title: t("перезагрузка") },
+  renew: { now: t("меняю идентификаторы"), done: t("Идентификаторы теперь новые"), failed: t("Не удалось сменить идентификаторы"), title: t("смена идентификаторов") },
+  reset: { now: t("сбрасываю"), done: t("Сброшено"), failed: t("Не удалось сбросить"), title: t("сброс") },
+  delete: { now: t("удаляю"), done: t("Удалено"), failed: t("Не удалось удалить"), title: t("удаление") },
+  install: { title: t("установка APK") },
 };
 
 const dom = Object.fromEntries([...document.querySelectorAll("[id]")].map((node) => [node.id, node]));
@@ -1116,11 +1660,11 @@ async function request(method, path, { json, body, signal } = {}) {
   try {
     response = await fetch(path, { method, headers, body, signal, cache: "no-store" });
   } catch {
-    throw new ApiError("нет связи с litedroid", 0);
+    throw new ApiError(t("нет связи с litedroid"), 0);
   }
   if (response.ok) return response;
   const answer = await response.json().catch(() => null);
-  throw new ApiError(translate(answer?.error ?? `ответ с кодом ${response.status}`), response.status);
+  throw new ApiError(translate(answer?.error ?? t`ответ с кодом ${response.status}`), response.status);
 }
 
 const api = async (...args) => (await request(...args)).json();
@@ -1231,10 +1775,10 @@ function refreshSoon() {
 function describe({ status, message }) {
   if (status === 401) {
     return token
-      ? "Ключ доступа не подошёл. Откройте окно заново."
-      : "Нет ключа доступа. Закройте окно и откройте его заново.";
+      ? t("Ключ доступа не подошёл. Откройте окно заново.")
+      : t("Нет ключа доступа. Закройте окно и откройте его заново.");
   }
-  return status ? `Не удалось получить список: ${message}` : "Нет связи с litedroid. Пробую снова…";
+  return status ? t`Не удалось получить список: ${message}` : t("Нет связи с litedroid. Пробую снова…");
 }
 
 async function askEvents(signal) {
@@ -1285,7 +1829,7 @@ const notices = new Map();
 /** "Words: phones. Details". The same about several phones makes one message. */
 function notify(kind, words, name = "", details = "") {
   // The free memory in a refusal differs from phone to phone, the trouble does not.
-  const sense = [kind, words, details.replace(/\d+(,\d+)?/g, "#")].join("\n");
+  const sense = [kind, words, details.replace(/\d+([.,]\d+)?/g, "#")].join("\n");
   if (!notices.has(sense)) notices.set(sense, notice(kind, sense));
   const { box, text, names, timer } = notices.get(sense);
   if (name) names.add(name);
@@ -1302,7 +1846,7 @@ function notice(kind, sense) {
   box.setAttribute("role", kind === "error" ? "alert" : "status");
   const text = element("p");
   const close = element("button", "", "×");
-  close.setAttribute("aria-label", "Закрыть");
+  close.setAttribute("aria-label", t("Закрыть"));
   close.onclick = () => dismiss(sense);
   box.append(text, close);
   return { box, text, names: new Set(), timer: 0 };
@@ -1321,21 +1865,21 @@ const journal = new Map();
 let unseen = 0;
 
 function duration(seconds) {
-  if (seconds < 60) return `${decimals.format(seconds)} с`;
+  if (seconds < 60) return t`${decimals.format(seconds)} с`;
   const whole = Math.round(seconds);
-  return `${Math.floor(whole / 60)} мин ${whole % 60} с`;
+  return t`${Math.floor(whole / 60)} мин ${whole % 60} с`;
 }
 
 function moment(time) {
   const date = new Date(time * 1000);
-  const clock = date.toLocaleTimeString("ru");
+  const clock = date.toLocaleTimeString(LOCALE);
   if (date.toDateString() === new Date().toDateString()) return clock;
-  return `${date.toLocaleDateString("ru", { day: "numeric", month: "short" })}, ${clock}`;
+  return `${date.toLocaleDateString(LOCALE, { day: "numeric", month: "short" })}, ${clock}`;
 }
 
 function warningsOf({ recovered, warnings } = {}) {
   const words = (warnings ?? []).map(translate);
-  if (recovered) words.unshift("Сохранённое состояние не ожило, Android загружен заново. Приложения и файлы на месте.");
+  if (recovered) words.unshift(t("Сохранённое состояние не ожило, Android загружен заново. Приложения и файлы на месте."));
   return words;
 }
 
@@ -1344,7 +1888,7 @@ function takeEvent(event) {
   const key = `${event.id} ${event.time}`;
   if (journal.has(key)) return;
   const row = element("tr", event.ok ? "" : "failed");
-  const outcome = event.ok ? ["Готово", ...warningsOf(event.answer)].join("\n") : translate(event.error ?? "не удалось");
+  const outcome = event.ok ? [t("Готово"), ...warningsOf(event.answer)].join("\n") : translate(event.error ?? t("не удалось"));
   row.append(...[moment(event.time), event.phone, ACTIONS[event.action]?.title ?? event.action, outcome, duration(event.seconds)]
     .map((text) => element("td", "", text)));
   dom.events.prepend(row);
@@ -1374,7 +1918,7 @@ function renderJournal() {
   const only = dom["failed-only"].checked;
   dom.events.classList.toggle("only-failed", only);
   dom["no-events"].hidden = only ? Boolean(dom.events.querySelector(".failed")) : journal.size > 0;
-  setText(dom["no-events"], only ? "Ошибок не было." : "Пока ничего не было.");
+  setText(dom["no-events"], only ? t("Ошибок не было.") : t("Пока ничего не было."));
 }
 
 /* ---------- Long work ---------- */
@@ -1387,7 +1931,7 @@ function forget(name) {
 /** Why nothing else can be asked of a phone now; empty if it can. */
 function occupied(name) {
   const job = jobs.get(name);
-  return job ? `Телефон занят: ${job.text}.` : "";
+  return job ? t`Телефон занят: ${job.text}.` : "";
 }
 
 /**
@@ -1434,10 +1978,10 @@ function settle(name, job, { ok, answer, error }) {
     notify("error", failed, name, translate(error ?? ""));
     return;
   }
-  notify("info", done, name, answer?.exit ? `Через прокси: ${describeExit(answer.exit)}` : "");
+  notify("info", done, name, answer?.exit ? t`Через прокси: ${describeExit(answer.exit)}` : "");
   for (const warning of warningsOf(answer)) {
-    const short = warning.startsWith("Не хватает");
-    notify(short ? "error" : "warning", short ? "Ошибка сети" : "Обратите внимание", name, warning);
+    const short = warning === translate("no network adapter was free, it goes on through Windows");
+    notify(short ? "error" : "warning", short ? t("Ошибка сети") : t("Обратите внимание"), name, warning);
   }
   if (job.startAfter) toStart.add(name);
 }
@@ -1455,7 +1999,7 @@ function checkLost(name, job, restarted) {
   forget(name);
   if (job.direct) return; // the answer has been told
   phones = withAwaited(phones);
-  notify("warning", `Неизвестно, чем закончилось: ${ACTIONS[job.action].title}`, name, "Программа litedroid перезапускалась, проверьте телефон.");
+  notify("warning", t`Неизвестно, чем закончилось: ${ACTIONS[job.action].title}`, name, t("Программа litedroid перезапускалась, проверьте телефон."));
 }
 
 /* The server lets go of a phone only after the event, so not right from `settle`. */
@@ -1492,10 +2036,10 @@ async function act(name, text, failure, work, action) {
 
 /* ---------- Drawing the page ---------- */
 
-const decimals = new Intl.NumberFormat("ru", { maximumFractionDigits: 1 });
-const shares = new Intl.NumberFormat("ru", { maximumFractionDigits: 2 });
-const gigabytes = (mb) => `${decimals.format(mb / 1024)} ГБ`;
-const rules = new Intl.PluralRules("ru");
+const decimals = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+const shares = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
+const gigabytes = (mb) => t`${decimals.format(mb / 1024)} ГБ`;
+const rules = new Intl.PluralRules(LOCALE);
 /** Parts of one, such as 0.5, go with the form for two. */
 const plural = (count, one, two, five) => ({ one, many: five })[rules.select(count)] ?? two;
 
@@ -1517,7 +2061,7 @@ const modelOf = (phone) => (phone.state === "damaged" ? ""
 /** One button that starts or stops, so it keeps its place and the focus. */
 function showPower(button, phone) {
   const alive = isAlive(phone);
-  setText(button, alive ? "Остановить" : "Запустить");
+  setText(button, alive ? t("Остановить") : t("Запустить"));
   button.hidden = !alive && !isOff(phone);
   button.disabled = Boolean(busyText(phone));
 }
@@ -1579,17 +2123,17 @@ function stageText(phone) {
     case "running":
       return live.note;
     case "starting":
-      return "Телефон запускается…";
+      return t("Телефон запускается…");
     case "stopped":
-      return busy ? `Подождите: ${busy}.` : "Телефон выключен.";
+      return busy ? t`Подождите: ${busy}.` : t("Телефон выключен.");
     case "exited":
-      return busy ? `Подождите: ${busy}.` : "Эмулятор закрылся сам, без команды. Телефон можно запустить снова.";
+      return busy ? t`Подождите: ${busy}.` : t("Эмулятор закрылся сам, без команды. Телефон можно запустить снова.");
     case "unready":
       return busy
-        ? `Готовлю телефон: ${busy}.`
-        : "Подготовка не закончена. Сбросьте телефон, чтобы начать её заново, или удалите его.";
+        ? t`Готовлю телефон: ${busy}.`
+        : t("Подготовка не закончена. Сбросьте телефон, чтобы начать её заново, или удалите его.");
     case "damaged":
-      return "Описание телефона не читается. Его можно только удалить.";
+      return t("Описание телефона не читается. Его можно только удалить.");
     default:
       return "";
   }
@@ -1606,9 +2150,10 @@ function render() {
   setText(dom.problem, problem);
   renderList();
   dom.new.disabled = !loaded;
+  dom.tongue.disabled = isSending();
   setText(dom["journal-badge"], String(unseen));
   dom["journal-badge"].hidden = !unseen;
-  dom["journal-open"].title = unseen ? `Новых ошибок из скриптов: ${unseen}` : "";
+  dom["journal-open"].title = unseen ? t`Новых ошибок из скриптов: ${unseen}` : "";
   renderResources();
 
   for (const id of Object.keys(SECTIONS)) dom[id].hidden = Boolean(phone) || section !== id;
@@ -1666,7 +2211,7 @@ function renderPhone(phone) {
   dom.offline.hidden = !isOff(phone) || pane === "about";
   dom.pending.hidden = !phone.online?.outdated || !can("restart", phone) || drafts.has(dom.proxy);
   dom["apk-pick"].disabled = !running || locked;
-  setText(dom["apk-hint"], running ? "Или перетащите файл на экран телефона." : "Устанавливать можно, когда телефон работает.");
+  setText(dom["apk-hint"], running ? t("Или перетащите файл на экран телефона.") : t("Устанавливать можно, когда телефон работает."));
   for (const button of dom.keys.children) button.disabled = locked;
   if (takingShot) dom.shot.disabled = true;
   fillPanel(phone.settings);
@@ -1680,7 +2225,7 @@ dom.reboot.onclick = () => launch(selected, { cold: true });
 dom["pending-go"].onclick = () => restartPhone(selected);
 
 function setFact(node, text) {
-  setText(node, text || "нет");
+  setText(node, text || t("нет"));
   node.title = node.textContent;
   const copy = node.parentElement.querySelector("button");
   if (copy) copy.hidden = !text;
@@ -1698,9 +2243,9 @@ function renderFacts(phone) {
   setFact(dom["fact-serial"], phone.identity?.serial);
   setFact(dom["fact-adb"], phone.port && `emulator-${phone.port}`);
   const { cores = null, ram_mb = null, disk_mb } = host?.phones[phone.name] ?? {};
-  setText(dom["load-cores"], cores === null ? (isAlive(phone) ? "измеряю" : "не занимает") : coresOf(cores));
-  setText(dom["load-ram"], ram_mb === null ? (isAlive(phone) ? "измеряю" : "не занимает") : gigabytes(ram_mb));
-  setText(dom["load-disk"], disk_mb === undefined ? "измеряю" : gigabytes(disk_mb));
+  setText(dom["load-cores"], cores === null ? (isAlive(phone) ? t("измеряю") : t("не занимает")) : coresOf(cores));
+  setText(dom["load-ram"], ram_mb === null ? (isAlive(phone) ? t("измеряю") : t("не занимает")) : gigabytes(ram_mb));
+  setText(dom["load-disk"], disk_mb === undefined ? t("измеряю") : gigabytes(disk_mb));
 }
 
 /** The open tab of the panel; it stays while phones change. */
@@ -1762,7 +2307,7 @@ function phoneCard(name) {
   const pick = element("label", "pick");
   const box = element("input");
   box.type = "checkbox";
-  box.setAttribute("aria-label", `Отметить ${name}`);
+  box.setAttribute("aria-label", t`Отметить ${name}`);
   box.onchange = () => {
     if (box.checked) chosen.add(name);
     else chosen.delete(name);
@@ -1775,8 +2320,8 @@ function phoneCard(name) {
   power.onclick = () => switchPower(name);
   power.setAttribute("aria-describedby", open.id);
   const more = element("button", "more", "⋯");
-  more.title = "Другие действия";
-  more.setAttribute("aria-label", `Другие действия, ${name}`);
+  more.title = t("Другие действия");
+  more.setAttribute("aria-label", t`Другие действия, ${name}`);
   more.setAttribute("popovertarget", "menu");
   more.addEventListener("click", () => offerMenu(more, name));
   buttons.append(power, more);
@@ -1787,9 +2332,9 @@ function phoneCard(name) {
   return { item, picture, hint, about, state, network, wrong, load, box, power, asked: 0, asking: false };
 }
 
-const coresOf = (cores) => `${shares.format(cores)} ${plural(cores, "ядро", "ядра", "ядер")}`;
+const coresOf = (cores) => `${shares.format(cores)} ${plural(cores, t("ядро"), t("ядра"), t("ядер"))}`;
 
-const NETWORKS = { wifi: "Wi-Fi", "5g": "5G", lte: "LTE", "3g": "3G", none: "Нет сети" };
+const NETWORKS = { wifi: "Wi-Fi", "5g": "5G", lte: "LTE", "3g": "3G", none: t("Нет сети") };
 
 /** Who opens the connections. A phone that is on keeps the way it was started with. */
 function wayOf({ online, settings: { proxy, direct } }) {
@@ -1804,10 +2349,10 @@ function networkOf(phone) {
   const kind = NETWORKS[network] ?? "Wi-Fi";
   if (way === "proxy") {
     const country = online?.outdated ? "" : proxy?.exit?.place?.country;
-    return `${kind}, прокси${country ? `, ${countryName(country)}` : ""}`;
+    return t`${kind}, прокси${country ? `, ${countryName(country)}` : ""}`;
   }
   // The mobile network goes through Windows in any case.
-  return way === "direct" && (network ?? "wifi") === "wifi" ? `${kind} напрямую` : kind;
+  return way === "direct" && (network ?? "wifi") === "wifi" ? t`${kind} напрямую` : kind;
 }
 
 /** Whether sites see that Windows opens the connections, where Android could do it. */
@@ -1822,7 +2367,7 @@ function showWrong(box, phone) {
   box.hidden = !looksLikeWindows(phone);
   if (box.hidden) return;
   if (!box.firstChild) {
-    const button = element("button", "", "Исправить");
+    const button = element("button", "", t("Исправить"));
     button.type = "button";
     button.onclick = () => fixNetwork(box.dataset.phone);
     box.append(element("span"), button);
@@ -1832,10 +2377,10 @@ function showWrong(box, phone) {
   const { name, online, settings } = phone;
   // Its settings are right already, only the start was before that.
   const later = online && settings.direct && !withoutAdapter();
-  const word = fixing.has(name) ? "Исправляю отпечаток" : "TCP-отпечаток Windows";
-  setText(text, later ? `${word}, исчезнет после перезагрузки` : word);
-  text.title = "Соединения открывает Windows, и сайты могут это заметить. С сетевым адаптером их открывает сам Android.";
-  button.setAttribute("aria-label", `Исправить отпечаток, ${name}`);
+  const word = fixing.has(name) ? t("Исправляю отпечаток") : t("TCP-отпечаток Windows");
+  setText(text, later ? t`${word}, исчезнет после перезагрузки` : word);
+  text.title = t("Соединения открывает Windows, и сайты могут это заметить. С сетевым адаптером их открывает сам Android.");
+  button.setAttribute("aria-label", t`Исправить отпечаток, ${name}`);
   button.hidden = Boolean(later) || fixing.has(name);
 }
 
@@ -1866,8 +2411,8 @@ function finishFixing() {
   for (const name of names) {
     if (!phones.some((phone) => phone.name === name && !phone.settings.direct)) continue;
     inTurn(name, () => api("PATCH", phonePath(name, "/settings"), { json: { direct: true } })).then(
-      () => { notify("info", "Отпечаток Windows исчезнет со следующего запуска", name); refreshSoon(); },
-      (error) => notify("error", "Не удалось исправить сеть", name, error.message));
+      () => { notify("info", t("Отпечаток Windows исчезнет со следующего запуска"), name); refreshSoon(); },
+      (error) => notify("error", t("Не удалось исправить сеть"), name, error.message));
   }
   render();
 }
@@ -1875,10 +2420,10 @@ function finishFixing() {
 function loadText(phone) {
   const load = host?.phones[phone.name];
   if (!load) return "";
-  const lines = [`${gigabytes(load.disk_mb)} на диске`];
-  if (load.ram_mb !== null) lines.unshift(`${gigabytes(load.ram_mb)} памяти`);
+  const lines = [t`${gigabytes(load.disk_mb)} на диске`];
+  if (load.ram_mb !== null) lines.unshift(t`${gigabytes(load.ram_mb)} памяти`);
   if (load.cores !== null) lines.unshift(coresOf(load.cores));
-  else if (isAlive(phone)) lines.unshift("измеряю нагрузку");
+  else if (isAlive(phone)) lines.unshift(t("измеряю нагрузку"));
   return lines.join("\n");
 }
 
@@ -1938,9 +2483,9 @@ function renderOverview() {
   dom.cards.hidden = !wanted.length;
   dom.empty.hidden = wanted.length > 0;
   dom["show-all"].hidden = !phones.length;
-  if (phones.length) setText(dom["empty-word"], "Таких телефонов нет.");
-  else if (loaded) setText(dom["empty-word"], "Телефонов пока нет. Нажмите «Создать телефон», чтобы сделать первый.");
-  else setText(dom["empty-word"], problem ? "" : "Загружаю список телефонов…");
+  if (phones.length) setText(dom["empty-word"], t("Таких телефонов нет."));
+  else if (loaded) setText(dom["empty-word"], t("Телефонов пока нет. Нажмите «Создать телефон», чтобы сделать первый."));
+  else setText(dom["empty-word"], problem ? "" : t("Загружаю список телефонов…"));
   dom.cards.className = view === "table" ? "table" : "tiles";
   dom.columns.hidden = view !== "table" || !wanted.length;
   for (const name of ["cards", "table"]) dom[`view-${name}`].setAttribute("aria-pressed", String(view === name));
@@ -1969,7 +2514,7 @@ function renderOverview() {
   dom.all.checked = chosen.size > 0 && chosen.size === wanted.length;
   dom.all.indeterminate = chosen.size > 0 && chosen.size < wanted.length;
   dom.all.disabled = !wanted.length;
-  setText(dom["chosen-count"], chosen.size ? `Отмечено: ${chosen.size}` : "");
+  setText(dom["chosen-count"], chosen.size ? t`Отмечено: ${chosen.size}` : "");
   // The buttons take the place of the filters, so nothing below moves.
   dom.filters.hidden = dom.search.hidden = dom.views.hidden = chosen.size > 0;
   dom["search-icon"].style.display = chosen.size ? "none" : "";
@@ -1993,18 +2538,18 @@ function renderResources() {
   const waiting = phones.filter(isOff).map((phone) => phone.ram_mb);
   const need = (waiting.length ? Math.min(...waiting) : 2048) + ENGINE_RAM_MB;
   const room = Math.max(0, Math.floor((host.free_ram_mb - host.total_ram_mb / RAM_RESERVE) / need));
-  setText(dom.memory, `${decimals.format(host.free_ram_mb / 1024)} из ${gigabytes(host.total_ram_mb)}`);
-  dom.memory.title = "Свободно памяти компьютера";
+  setText(dom.memory, t`${decimals.format(host.free_ram_mb / 1024)} из ${gigabytes(host.total_ram_mb)}`);
+  dom.memory.title = t("Свободно памяти компьютера");
   dom["memory-used"].value = 1 - host.free_ram_mb / host.total_ram_mb;
   // Amber once no phone fits any more.
   dom["memory-used"].high = 1 - need / host.total_ram_mb - 1 / RAM_RESERVE;
   setText(dom.capacity, room
-    ? `Хватит ещё на ${room} ${plural(room, "телефон", "телефона", "телефонов")}`
-    : "Ещё на один телефон не хватит");
-  dom.capacity.title = `Работающему телефону нужно ${gigabytes(need)}`;
+    ? t`Хватит ещё на ${room} ${plural(room, t("телефон"), t("телефона"), t("телефонов"))}`
+    : t("Ещё на один телефон не хватит"));
+  dom.capacity.title = t`Работающему телефону нужно ${gigabytes(need)}`;
   dom.capacity.classList.toggle("low", !room);
   setText(dom.disk, gigabytes(host.free_disk_mb));
-  dom.disk.title = "Свободно на диске";
+  dom.disk.title = t("Свободно на диске");
   dom["old-engine"].hidden = host.own_engine;
   renderAdapters();
 }
@@ -2023,11 +2568,11 @@ function withoutAdapter() {
 function renderAdapters() {
   const { adapters, adapters_next: next, adapters_work: work, adapters_error: error } = host;
   const short = withoutAdapter();
-  const word = work === "adding" ? "Добавляю сетевые адаптеры. Windows спросит разрешение."
-    : work ? "Добавлю сетевые адаптеры, когда остановите телефоны с Wi-Fi напрямую и закончатся начатые дела."
-    : error ? `Адаптеры не добавлены. ${translate(error)}`
-    : short && adapters ? `Не хватает сетевых адаптеров: заняты все ${adapters}, без своего ${short} ${plural(short, "телефон", "телефона", "телефонов")}.`
-    : adapters < FIRST_ADAPTERS ? `Сетевых адаптеров ${adapters} из ${FIRST_ADAPTERS}.`
+  const word = work === "adding" ? t("Добавляю сетевые адаптеры. Windows спросит разрешение.")
+    : work ? t("Добавлю сетевые адаптеры, когда остановите телефоны с Wi-Fi напрямую и закончатся начатые дела.")
+    : error ? t`Адаптеры не добавлены. ${translate(error)}`
+    : short && adapters ? t`Не хватает сетевых адаптеров: заняты все ${adapters}, без своего ${short} ${plural(short, t("телефон"), t("телефона"), t("телефонов"))}.`
+    : adapters < FIRST_ADAPTERS ? t`Сетевых адаптеров ${adapters} из ${FIRST_ADAPTERS}.`
     : "";
   dom.adapters.hidden = !word;
   setText(dom["adapters-word"], word);
@@ -2045,7 +2590,7 @@ async function addAdapters() {
     render();
     return true;
   } catch (error) {
-    notify("error", "Адаптеры не добавлены", "", error.message);
+    notify("error", t("Адаптеры не добавлены"), "", error.message);
     return false;
   } finally {
     dom["adapters-add"].disabled = false;
@@ -2059,15 +2604,15 @@ let offered = false;
 async function offerAdapters() {
   if (offered || !host.adapters_offer || document.querySelector("dialog[open]")) return;
   offered = true;
-  const agreed = await confirmed("Создать сетевые адаптеры?", [
-    `Они нужны для правильной эмуляции сети: соединения будет открывать сам Android. Без них сайты видят TCP-отпечаток Windows.`,
-    `В Windows появятся драйвер OpenVPN и адаптеры, всего ${FIRST_ADAPTERS}. Нужны права администратора: Windows спросит разрешение.`,
-  ], "Да, создать", { refusal: "Нет", harmless: true });
+  const agreed = await confirmed(t("Создать сетевые адаптеры?"), [
+    t`Они нужны для правильной эмуляции сети: соединения будет открывать сам Android. Без них сайты видят TCP-отпечаток Windows.`,
+    t`В Windows появятся драйвер OpenVPN и адаптеры, всего ${FIRST_ADAPTERS}. Нужны права администратора: Windows спросит разрешение.`,
+  ], t("Да, создать"), { refusal: t("Нет"), harmless: true });
   if (agreed) {
     await addAdapters();
     return;
   }
-  api("POST", "/v1/adapters", { json: { add: false } }).catch((error) => notify("error", "Не удалось запомнить ответ", "", error.message));
+  api("POST", "/v1/adapters", { json: { add: false } }).catch((error) => notify("error", t("Не удалось запомнить ответ"), "", error.message));
 }
 
 const overviewSeen = () => !selected && section === "overview" && !document.hidden;
@@ -2110,7 +2655,7 @@ async function takePicture(name, card) {
   picturesAsked += 1;
   card.asking = true;
   card.asked = Date.now();
-  if (card.picture.hidden) setText(card.hint, "жду картинку");
+  if (card.picture.hidden) setText(card.hint, t("жду картинку"));
   try {
     const answer = await request("GET", phonePath(name, "/screen.png?size=320"), { signal: AbortSignal.timeout(10000) });
     const url = URL.createObjectURL(await answer.blob());
@@ -2120,7 +2665,7 @@ async function takePicture(name, card) {
     card.picture.classList.remove("stale");
   } catch {
     card.picture.classList.add("stale");
-    setText(card.hint, "нет картинки");
+    setText(card.hint, t("нет картинки"));
   }
   picturesAsked -= 1;
   card.asking = false;
@@ -2199,18 +2744,18 @@ function renderMenu() {
   dom["copy-open"].disabled = !can("copy", phone) && !can("stop", phone);
   const on = phone.state === "running";
   dom.cold.disabled = !can("start", phone) && !can("restart", phone);
-  setText(dom.cold, on ? "Перезагрузить" : "Холодный запуск");
+  setText(dom.cold, on ? t("Перезагрузить") : t("Холодный запуск"));
   const { proxy, spare_proxy, root: rooted } = phone.settings;
   dom.otherwise.disabled = dom.cold.disabled;
-  setText(dom.otherwise, `${on ? "Перезагрузить" : "Запустить"} ${proxy ? "без прокси" : "через прокси"}${proxy || spare_proxy ? "" : "…"}`);
+  setText(dom.otherwise, `${on ? t("Перезагрузить") : t("Запустить")} ${proxy ? t("без прокси") : t("через прокси")}${proxy || spare_proxy ? "" : "…"}`);
   dom.rooted.disabled = !can("start", phone) && !can("install", phone);
-  if (on) setText(dom.rooted, rooted ? "Выключить root" : "Включить root");
-  else setText(dom.rooted, rooted ? "Запустить без root" : "Запустить с root");
+  if (on) setText(dom.rooted, rooted ? t("Выключить root") : t("Включить root"));
+  else setText(dom.rooted, rooted ? t("Запустить без root") : t("Запустить с root"));
   dom.renew.disabled = !can("renew", phone);
   dom.reset.disabled = !can("reset", phone);
   dom.delete.disabled = !can("delete", phone);
   dom["menu-hint"].hidden = !busy && !isAlive(phone);
-  setText(dom["menu-hint"], busy ? `Подождите: ${busy}.` : "Остальное доступно, когда телефон выключен.");
+  setText(dom["menu-hint"], busy ? t`Подождите: ${busy}.` : t("Остальное доступно, когда телефон выключен."));
 }
 
 function menuItem(button, work) {
@@ -2242,35 +2787,35 @@ menuItem(dom.rooted, (name) => {
 menuItem(dom["copy-open"], offerCopy);
 menuItem(dom.delete, (name) => deletePhones([name]));
 menuItem(dom.renew, async (name) => {
-  const agreed = await confirmed(`Новые идентификаторы для ${name}?`, [
-    "Приложения увидят другой телефон: сменятся ANDROID_ID, номер телефона и серийный номер.",
-    "Приложения, их данные, файлы и аккаунты останутся. В некоторые приложения может понадобиться войти заново.",
-    "Это займёт 1–2 минуты. Вернуть прежние идентификаторы нельзя.",
-  ], "Сменить");
+  const agreed = await confirmed(t`Новые идентификаторы для ${name}?`, [
+    t("Приложения увидят другой телефон: сменятся ANDROID_ID, номер телефона и серийный номер."),
+    t("Приложения, их данные, файлы и аккаунты останутся. В некоторые приложения может понадобиться войти заново."),
+    t("Это займёт 1–2 минуты. Вернуть прежние идентификаторы нельзя."),
+  ], t("Сменить"));
   if (agreed) run("renew", name);
 });
 menuItem(dom.reset, async (name) => {
-  const agreed = await confirmed(`Сбросить ${name}?`, [
-    "Пропадут все установленные приложения и их данные, файлы, аккаунты и настройки Android.",
-    "Батарея, сеть, движение, поворот, место, маршрут, камера, язык и часовой пояс вернутся к исходным для этой модели.",
-    "Останутся имя, модель, версия Android и объём памяти. Подготовка займёт несколько минут. Отменить сброс нельзя.",
-  ], "Сбросить");
+  const agreed = await confirmed(t`Сбросить ${name}?`, [
+    t("Пропадут все установленные приложения и их данные, файлы, аккаунты и настройки Android."),
+    t("Батарея, сеть, движение, поворот, место, маршрут, камера, язык и часовой пояс вернутся к исходным для этой модели."),
+    t("Останутся имя, модель, версия Android и объём памяти. Подготовка займёт несколько минут. Отменить сброс нельзя."),
+  ], t("Сбросить"));
   if (agreed) run("reset", name);
 });
 
 async function deletePhones(names) {
   const [title, first] = names.length === 1
-    ? [`Удалить ${names[0]}?`, "Телефон исчезнет с диска целиком"]
-    : [`Удалить телефоны: ${names.length}?`, `${names.join(", ")}: исчезнут с диска целиком`];
+    ? [t`Удалить ${names[0]}?`, t("Телефон исчезнет с диска целиком")]
+    : [t`Удалить телефоны: ${names.length}?`, t`${names.join(", ")}: исчезнут с диска целиком`];
   const agreed = await confirmed(title, [
-    `${first}: приложения и их данные, файлы, аккаунты, сохранённое состояние, настройки, маршрут и картинки камеры.`,
-    "Вернуть нельзя. Другие телефоны не изменятся.",
-  ], "Удалить");
+    t`${first}: приложения и их данные, файлы, аккаунты, сохранённое состояние, настройки, маршрут и картинки камеры.`,
+    t("Вернуть нельзя. Другие телефоны не изменятся."),
+  ], t("Удалить"));
   // Some may have been started meanwhile.
   if (agreed) for (const name of names) if (can("delete", find(name))) run("delete", name);
 }
 
-function confirmed(title, paragraphs, action, { refusal = "Отмена", harmless = false } = {}) {
+function confirmed(title, paragraphs, action, { refusal = t("Отмена"), harmless = false } = {}) {
   dom["confirm-title"].textContent = title;
   dom["confirm-text"].replaceChildren(...paragraphs.map((text) => element("p", "", text)));
   dom["confirm-go"].textContent = action;
@@ -2288,7 +2833,7 @@ function confirmed(title, paragraphs, action, { refusal = "Отмена", harmle
 /** A window with a form has asked the server and waits for the answer. */
 let sending = false;
 const NAME_LENGTH = 31;
-const NAME_RULE = "Строчные латинские буквы, цифры и дефис, до 31 знака.";
+const NAME_RULE = t("Строчные латинские буквы, цифры и дефис, до 31 знака.");
 let profiles = [];
 let images = [];
 /** The name was typed, so it must not be replaced by a suggestion. */
@@ -2335,11 +2880,11 @@ function showPlan() {
   const names = plannedNames();
   if (!nameTyped) dom["new-name"].value = names.length > 1 ? modelName() : names[0];
   const several = dom["new-number"].disabled = names.length > 1;
-  setText(dom["number-hint"], several ? "У нескольких телефонов номера будут случайные, у каждого свой."
-    : "Его увидят приложения с разрешением. Настоящие звонки и SMS на него не придут.");
-  setText(dom["new-proxy-hint"], several ? "Один на всех или свой для каждого телефона, по одному на строку."
-    : "Например socks5://логин:пароль@хост:порт. Язык, время и место телефон возьмёт по нему.");
-  setText(dom["new-names"], names.length > 1 && dom["new-name"].value ? `Получатся: ${names.join(", ")}.` : NAME_RULE);
+  setText(dom["number-hint"], several ? t("У нескольких телефонов номера будут случайные, у каждого свой.")
+    : t("Его увидят приложения с разрешением. Настоящие звонки и SMS на него не придут."));
+  setText(dom["new-proxy-hint"], several ? t("Один на всех или свой для каждого телефона, по одному на строку.")
+    : t("Например socks5://логин:пароль@хост:порт. Язык, время и место телефон возьмёт по нему."));
+  setText(dom["new-names"], names.length > 1 && dom["new-name"].value ? t`Получатся: ${names.join(", ")}.` : NAME_RULE);
 }
 dom["new-name"].oninput = () => {
   nameTyped = true;
@@ -2369,10 +2914,10 @@ function listVersions() {
   const versions = images.filter(({ android, installed }) => installed && android >= first)
     .map(({ android }) => android).sort((a, b) => b - a);
   dom["new-android"].replaceChildren(...versions.map((android) =>
-    option(android, real.includes(android) ? String(android) : `${android} (не получал)`)));
+    option(android, real.includes(android) ? String(android) : t`${android} (не получал)`)));
   dom["new-android"].value = versions.find((android) => real.includes(android)) ?? versions[0] ?? "";
   dom["create-go"].disabled = !versions.length;
-  showError(dom["create-error"], versions.length ? "" : `Этой модели нужен Android ${first} или новее, а такой образ не установлен.`);
+  showError(dom["create-error"], versions.length ? "" : t`Этой модели нужен Android ${first} или новее, а такой образ не установлен.`);
   showVersion();
   showPlan();
 }
@@ -2382,7 +2927,7 @@ function showVersion() {
   const { model, android } = wantedProfile();
   const wanted = Number(dom["new-android"].value);
   dom["android-hint"].hidden = !wanted || android.includes(wanted);
-  setText(dom["android-hint"], `Настоящий ${model} не получал Android ${wanted}, последняя версия у него ${Math.max(...android)}.`);
+  setText(dom["android-hint"], t`Настоящий ${model} не получал Android ${wanted}, последняя версия у него ${Math.max(...android)}.`);
 }
 dom["new-android"].onchange = showVersion;
 
@@ -2396,7 +2941,7 @@ async function offerPhone(model) {
   try {
     [profiles, images] = await Promise.all([api("GET", "/v1/profiles"), api("GET", "/v1/images")]);
   } catch (error) {
-    showError(dom["create-error"], `Не удалось получить список моделей: ${error.message}`);
+    showError(dom["create-error"], t`Не удалось получить список моделей: ${error.message}`);
     return;
   }
   dom["new-profile"].replaceChildren(...profiles.map((profile) =>
@@ -2412,21 +2957,21 @@ dom.create.onsubmit = async (event) => {
   event.preventDefault();
   const names = plannedNames();
   if (names.some((name) => name.length > NAME_LENGTH)) {
-    showError(dom["create-error"], `Вместе с номером имя длиннее ${NAME_LENGTH} знака, сократите его.`);
+    showError(dom["create-error"], t`Вместе с номером имя длиннее ${NAME_LENGTH} знака, сократите его.`);
     return;
   }
   if (names.some(find)) {
-    showError(dom["create-error"], "Телефон с таким именем уже есть.");
+    showError(dom["create-error"], t("Телефон с таким именем уже есть."));
     return;
   }
   const number = dom["new-number"].disabled ? "" : dom["new-number"].value.replace(/[\s()-]/g, "");
   if (number && !/^\+?\d{3,15}$/.test(number)) {
-    showError(dom["create-error"], "В номере телефона должно быть от 3 до 15 цифр, впереди можно поставить +.");
+    showError(dom["create-error"], t("В номере телефона должно быть от 3 до 15 цифр, впереди можно поставить +."));
     return;
   }
   const proxies = wantedProxies();
   if (proxies.length > 1 && proxies.length !== names.length) {
-    showError(dom["create-error"], `Телефонов ${names.length}, а прокси ${proxies.length}. Нужен один на всех или по одному на каждый.`);
+    showError(dom["create-error"], t`Телефонов ${names.length}, а прокси ${proxies.length}. Нужен один на всех или по одному на каждый.`);
     return;
   }
   const { id, model, width, height } = wantedProfile();
@@ -2445,7 +2990,7 @@ dom.create.onsubmit = async (event) => {
   }
   sending = dom["create-go"].disabled = false;
   if (refusals.length === names.length && dom.creator.open) {
-    showError(dom["create-error"], `Не удалось создать ${names[0]}. ${refusals[0][1]}`);
+    showError(dom["create-error"], t`Не удалось создать ${names[0]}. ${refusals[0][1]}`);
     return;
   }
   for (const [name, refusal] of refusals) notify("error", ACTIONS.create.failed, name, refusal);
@@ -2465,7 +3010,7 @@ let copyFrom = "";
 
 function offerCopy(name) {
   copyFrom = name;
-  dom["copier-title"].textContent = `Копия телефона ${name}`;
+  dom["copier-title"].textContent = t`Копия телефона ${name}`;
   dom["copy-name"].value = freeNames(name, 1)[0].slice(0, NAME_LENGTH);
   dom["copy-own"].checked = true;
   showError(dom["copy-error"], "");
@@ -2486,8 +3031,8 @@ function showCopy() {
   dom["copy-wait"].hidden = ready;
   dom["copy-stop"].hidden = !can("stop", source);
   setText(dom["copy-reason"], busy
-    ? `Подождите, ${copyFrom} занят: ${busy}.`
-    : `${copyFrom} сейчас работает. Копию можно сделать только с выключенного телефона.`);
+    ? t`Подождите, ${copyFrom} занят: ${busy}.`
+    : t`${copyFrom} сейчас работает. Копию можно сделать только с выключенного телефона.`);
 }
 dom["copy-stop"].onclick = () => run("stop", copyFrom);
 dom["copy-cancel"].onclick = () => dom.copier.close();
@@ -2497,7 +3042,7 @@ dom.copy.onsubmit = async (event) => {
   const name = dom["copy-name"].value;
   const { model, android, ram_mb, cores, width, height } = find(copyFrom);
   if (find(name)) {
-    showError(dom["copy-error"], "Телефон с таким именем уже есть.");
+    showError(dom["copy-error"], t("Телефон с таким именем уже есть."));
     return;
   }
   sending = true;
@@ -2534,19 +3079,19 @@ function profileRow(profile) {
   const title = element("b", "", fullName(profile));
   title.id = `model-${id}`;
   name.append(title);
-  if (own) name.append(element("span", "tag", "своя"));
+  if (own) name.append(element("span", "tag", t("своя")));
   name.append(element("div", "muted", id));
-  const use = element("button", "", "Создать телефон");
+  const use = element("button", "", t("Создать телефон"));
   use.setAttribute("aria-describedby", `model-${id}`);
   use.onclick = () => offerPhone(id);
   const buttons = element("div", "buttons");
   buttons.append(use);
   if (own) {
-    const save = iconButton("save", `Сохранить в файл: ${id}`);
-    const drop = iconButton("bin", `Удалить модель: ${id}`, "danger");
+    const save = iconButton("save", t`Сохранить в файл: ${id}`);
+    const drop = iconButton("bin", t`Удалить модель: ${id}`, "danger");
     save.dataset.work = "save";
     drop.dataset.work = "delete";
-    save.onclick = () => withModels(`Не удалось сохранить ${id}`, async () => {
+    save.onclick = () => withModels(t`Не удалось сохранить ${id}`, async () => {
       download(await (await request("GET", profilePath(id))).blob(), `${id}.toml`);
     });
     drop.onclick = () => deleteProfile(profile);
@@ -2572,7 +3117,7 @@ async function withModels(failure, work) {
 dom["models-open"].onclick = () => {
   showError(dom["models-word"], "");
   go("models");
-  withModels("Не удалось получить список моделей", loadProfiles);
+  withModels(t("Не удалось получить список моделей"), loadProfiles);
 };
 
 dom["model-load"].onclick = () => dom["model-file"].click();
@@ -2580,25 +3125,25 @@ dom["model-file"].onchange = () => {
   const [file] = dom["model-file"].files;
   if (!file) return;
   clearFile(dom["model-file"]);
-  withModels(`Не удалось загрузить ${file.name}`, async () => {
+  withModels(t`Не удалось загрузить ${file.name}`, async () => {
     const made = await api("POST", "/v1/profiles", { body: file });
     const again = profiles.some(({ id }) => id === made.id);
     await loadProfiles();
-    const known = /\.json$/i.test(file.name) ? "Дополнена" : "Заменена";
-    return `${again ? known : "Добавлена"} модель ${fullName(made)}, ${made.id}.`;
+    const known = /\.json$/i.test(file.name) ? t("Дополнена") : t("Заменена");
+    return t`${again ? known : t("Добавлена")} модель ${fullName(made)}, ${made.id}.`;
   });
 };
 
 async function deleteProfile(profile) {
-  const agreed = await confirmed(`Удалить модель ${fullName(profile)}?`, [
-    "Телефоны, уже созданные по ней, останутся и будут работать.",
-    "Чтобы вернуть модель, её придётся снять с телефона ещё раз или загрузить из сохранённого файла.",
-  ], "Удалить");
+  const agreed = await confirmed(t`Удалить модель ${fullName(profile)}?`, [
+    t("Телефоны, уже созданные по ней, останутся и будут работать."),
+    t("Чтобы вернуть модель, её придётся снять с телефона ещё раз или загрузить из сохранённого файла."),
+  ], t("Удалить"));
   if (!agreed) return;
-  await withModels(`Не удалось удалить ${profile.id}`, async () => {
+  await withModels(t`Не удалось удалить ${profile.id}`, async () => {
     await api("DELETE", profilePath(profile.id));
     await loadProfiles();
-    return `Удалена модель ${fullName(profile)}, ${profile.id}.`;
+    return t`Удалена модель ${fullName(profile)}, ${profile.id}.`;
   });
   // The button that was pressed is gone.
   if (document.activeElement === document.body) dom.shelf.focus();
@@ -2608,9 +3153,9 @@ async function deleteProfile(profile) {
 
 const DEVICES_MS = 2000;
 const DEVICE_STATES = {
-  ready: "Подключён",
-  unauthorized: "Разрешите отладку на экране телефона",
-  offline: "Не отвечает. Переподключите кабель",
+  ready: t("Подключён"),
+  unauthorized: t("Разрешите отладку на экране телефона"),
+  offline: t("Не отвечает. Переподключите кабель"),
 };
 let devices = [];
 let devicesTrouble = "";
@@ -2622,7 +3167,7 @@ let collectedId = "";
 
 dom["collect-open"].onclick = () => {
   devices = [];
-  devicesTrouble = "Ищу телефоны…";
+  devicesTrouble = t("Ищу телефоны…");
   dom.collected.hidden = true;
   showError(dom["collect-error"], "");
   renderDevices();
@@ -2635,7 +3180,7 @@ async function watchDevices() {
     devices = await api("GET", "/v1/devices", { signal: AbortSignal.timeout(10000) });
     devicesTrouble = "";
   } catch (error) {
-    devicesTrouble = `Не удалось получить список телефонов: ${error.message}`;
+    devicesTrouble = t`Не удалось получить список телефонов: ${error.message}`;
   }
   // The window may have been closed and opened again meanwhile.
   clearTimeout(devicesTimer);
@@ -2647,7 +3192,7 @@ dom.collector.addEventListener("close", () => clearTimeout(devicesTimer));
 
 function deviceRow(serial) {
   const item = element("li");
-  const [text, button] = [element("p"), element("button", "main", "Снять")];
+  const [text, button] = [element("p"), element("button", "main", t("Снять"))];
   const [name, state] = [element("b"), element("span", "muted")];
   name.id = `device-${serial}`;
   button.setAttribute("aria-describedby", name.id);
@@ -2662,14 +3207,14 @@ function renderDevices() {
   for (const { serial, model, state } of devices) {
     const row = deviceRows.get(serial);
     const alone = devices.filter((other) => other.model === model).length === 1;
-    setText(row.name, model && alone ? model : `${model || "Телефон"}, ${serial}`);
-    setText(row.state, serial === collecting ? "Читаю описание модели…" : DEVICE_STATES[state] ?? state);
+    setText(row.name, model && alone ? model : `${model || t("Телефон")}, ${serial}`);
+    setText(row.state, serial === collecting ? t("Читаю описание модели…") : DEVICE_STATES[state] ?? state);
     row.button.hidden = state !== "ready";
     row.button.disabled = Boolean(collecting);
   }
   dom["no-devices"].hidden = devices.length > 0 && !devicesTrouble;
   setText(dom["no-devices"], devicesTrouble
-    || "Пока ни одного. Если телефон подключён, но здесь не появляется, попробуйте другой кабель: некоторые только заряжают. Иногда нужен USB-драйвер от производителя телефона.");
+    || t("Пока ни одного. Если телефон подключён, но здесь не появляется, попробуйте другой кабель: некоторые только заряжают. Иногда нужен USB-драйвер от производителя телефона."));
 }
 
 async function collect(serial) {
@@ -2681,7 +3226,7 @@ async function collect(serial) {
   try {
     made = await api("POST", `/v1/devices/${encodeURIComponent(serial)}/collect`);
   } catch (error) {
-    showError(dom["collect-error"], `Не удалось снять модель. ${error.message}`);
+    showError(dom["collect-error"], t`Не удалось снять модель. ${error.message}`);
   }
   collecting = "";
   renderDevices();
@@ -2692,11 +3237,11 @@ async function collect(serial) {
   }
   const again = profiles.some(({ id }) => id === made.id);
   collectedId = made.id;
-  setText(dom["collected-name"], `${again ? "Модель обновлена" : "Модель снята"}: ${fullName(made)}`);
-  setText(dom["collected-about"], `${made.id}, экран ${made.width}×${made.height}, Android ${made.android.join(", ")}`);
+  setText(dom["collected-name"], `${again ? t("Модель обновлена") : t("Модель снята")}: ${fullName(made)}`);
+  setText(dom["collected-about"], t`${made.id}, экран ${made.width}×${made.height}, Android ${made.android.join(", ")}`);
   dom.collected.hidden = false;
   dom["collected-use"].focus();
-  withModels("Не удалось получить список моделей", loadProfiles);
+  withModels(t("Не удалось получить список моделей"), loadProfiles);
 }
 dom["collected-use"].onclick = () => {
   dom.collector.close();
@@ -2717,7 +3262,7 @@ function Call($method, $path, $body = @{}) {
     Invoke-RestMethod @ask
 }
 
-# Создать (несколько минут), запустить, остановить, удалить
+# ${t("Создать (несколько минут), запустить, остановить, удалить")}
 Call Post "/phones" @{ name = "api-test"; profile = "pixel8" }
 Call Post "/phones/api-test/start"
 Call Post "/phones/api-test/stop"
@@ -2734,7 +3279,7 @@ def call(method, path, body=None):
     with urllib.request.urlopen(request) as answer:
         return json.load(answer)
 
-# Создать (несколько минут), запустить, остановить, удалить
+# ${t("Создать (несколько минут), запустить, остановить, удалить")}
 call("POST", "/phones", {"name": "api-test", "profile": "pixel8"})
 call("POST", "/phones/api-test/start")
 call("POST", "/phones/api-test/stop")
@@ -2752,11 +3297,11 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     button.title = words;
     button.setAttribute("aria-label", words);
   };
-  const usual = () => say(`Скопировать ${what}`, "copy");
+  const usual = () => say(t`Скопировать ${what}`, "copy");
   usual();
   button.onclick = async () => {
     const copied = await toClipboard(copy === "key" ? token : dom[copy].textContent);
-    say(copied ? "Скопировано" : "Не вышло", copied ? "done" : "close");
+    say(copied ? t("Скопировано") : t("Не вышло"), copied ? "done" : "close");
     setTimeout(usual, 1500);
   };
 }
@@ -2783,7 +3328,7 @@ const drafts = new Set();
 const revisions = new WeakMap();
 const settingsForms = ["battery", "network", "direct", "proxy", "motion", "place", "locale", "root"].map((id) => dom[id]);
 
-const countries = new Intl.DisplayNames("ru", { type: "region" });
+const countries = new Intl.DisplayNames(LOCALE, { type: "region" });
 function countryName(code) {
   try {
     return countries.of(code);
@@ -2793,14 +3338,14 @@ function countryName(code) {
 }
 /** Where a proxy ends. The words come through the proxy, so they are only shown as text. */
 function describeExit({ ip, place, language }) {
-  const where = place ? [countryName(place.country), place.city, place.timezone] : ["место неизвестно"];
+  const where = place ? [countryName(place.country), place.city, place.timezone] : [t("место неизвестно")];
   return [ip, ...where, language].filter(Boolean).join(", ");
 }
 
-const PROXY_HINT = "Через него пойдёт всё, что отправляет телефон. Если прокси не работает, телефон не запустится.";
+const PROXY_HINT = t("Через него пойдёт всё, что отправляет телефон. Если прокси не работает, телефон не запустится.");
 const describeSaving = (on) => on
-  ? "Программы Google не качают в фоне, приложения видят платную сеть."
-  : "Google качает через прокси, как на обычном телефоне: на новом телефоне это сотни мегабайт.";
+  ? t("Программы Google не качают в фоне, приложения видят платную сеть.")
+  : t("Google качает через прокси, как на обычном телефоне: на новом телефоне это сотни мегабайт.");
 
 function fill(field, value, force) {
   if (field.value !== value && (force || field !== document.activeElement)) field.value = value;
@@ -2824,10 +3369,10 @@ const FILL = {
     const missing = host?.adapters === 0;
     dom["direct-on"].disabled = missing && !direct;
     setText(dom["direct-hint"], missing
-      ? "Сначала добавьте сетевые адаптеры в Windows: кнопка слева внизу."
+      ? t("Сначала добавьте сетевые адаптеры в Windows: кнопка слева внизу.")
       : proxy
-        ? "Подействует, когда телефон работает без прокси."
-        : "Соединения открывает сам Android, и сайты видят телефон, а не Windows. Действует после перезагрузки, она займёт около полминуты.");
+        ? t("Подействует, когда телефон работает без прокси.")
+        : t("Соединения открывает сам Android, и сайты видят телефон, а не Windows. Действует после перезагрузки, она займёт около полминуты."));
   },
   proxy({ proxy, spare_proxy }, force) {
     const known = proxy ?? spare_proxy;
@@ -2863,7 +3408,7 @@ function decimal(field, name, low, high, whenEmpty = NaN) {
   const text = field.value.trim().replace(",", ".");
   const value = text === "" ? whenEmpty : Number(text);
   if (value >= low && value <= high) return value;
-  complain(field, high === Infinity ? `${name}: число не меньше ${low}` : `${name}: число от ${low} до ${high}`);
+  complain(field, high === Infinity ? t`${name}: число не меньше ${low}` : t`${name}: число от ${low} до ${high}`);
   return null;
 }
 
@@ -2878,7 +3423,7 @@ const READ = {
     const now = current().settings.proxy;
     if (!dom["proxy-on"].checked) return now ? { use_proxy: false } : {};
     const proxy = dom["proxy-address"].value.trim();
-    if (!proxy) return complain(dom["proxy-address"], "Вставьте адрес прокси");
+    if (!proxy) return complain(dom["proxy-address"], t("Вставьте адрес прокси"));
     const [follow_proxy, save_traffic] = [dom["proxy-follow"].checked, dom["proxy-saving"].checked];
     const same = proxy === now?.address && follow_proxy === now.follow && save_traffic === now.saving;
     return same ? {} : { proxy, follow_proxy, save_traffic };
@@ -2886,10 +3431,10 @@ const READ = {
   motion: () => ({ motion: dom["motion-kind"].value }),
   root: () => ({ root: dom["root-on"].checked }),
   place() {
-    const latitude = decimal(dom.latitude, "Широта", -90, 90);
-    const longitude = latitude === null ? null : decimal(dom.longitude, "Долгота", -180, 180);
-    const speed = longitude === null ? null : decimal(dom.speed, "Скорость", 0, Infinity, 0);
-    const bearing = speed === null ? null : decimal(dom.bearing, "Направление", 0, 360, 0);
+    const latitude = decimal(dom.latitude, t("Широта"), -90, 90);
+    const longitude = latitude === null ? null : decimal(dom.longitude, t("Долгота"), -180, 180);
+    const speed = longitude === null ? null : decimal(dom.speed, t("Скорость"), 0, Infinity, 0);
+    const bearing = speed === null ? null : decimal(dom.bearing, t("Направление"), 0, 360, 0);
     if (bearing === null) return null;
     // Not shown in the panel, so at least not lost.
     const altitude = current().settings.place?.altitude ?? 0;
@@ -2904,7 +3449,7 @@ const READ = {
       try {
         Intl.getCanonicalLocales(language);
       } catch {
-        return complain(dom.language, "Напишите язык и страну, например uk-UA");
+        return complain(dom.language, t("Напишите язык и страну, например uk-UA"));
       }
       change.language = language;
     }
@@ -2921,9 +3466,9 @@ function fillPanel(settings) {
     if (undo) undo.hidden = !draft;
   }
   // Always one line: a line that comes and goes would move the buttons under the mouse.
-  setText(dom["on-route"], settings.on_route ? "идёт" : "не идёт");
+  setText(dom["on-route"], settings.on_route ? t("идёт") : t("не идёт"));
   // The server keeps the file under a name of its own, which says nothing.
-  setText(dom.picture, `Показывает: ${settings.picture ? "свой файл" : "комната эмулятора"}`);
+  setText(dom.picture, t`Показывает: ${settings.picture ? t("свой файл") : t("комната эмулятора")}`);
   dom.room.disabled = !settings.picture;
 }
 
@@ -2941,19 +3486,19 @@ function renderProxy() {
 
   const on = dom["proxy-on"].checked;
   const draft = drafts.has(dom.proxy);
-  setText(dom["proxy-title"], off ? "Запуск" : "Прокси");
+  setText(dom["proxy-title"], off ? t("Запуск") : t("Прокси"));
   dom["proxy-now"].hidden = !phone.online;
   if (phone.online) {
     const exit = phone.online.outdated ? null : proxy?.exit;
-    setText(dom["proxy-now"], phone.online.way !== "proxy" ? "Сейчас работает без прокси."
-      : exit ? `Сейчас работает через прокси: ${describeExit(exit)}.` : "Сейчас работает через прокси.");
+    setText(dom["proxy-now"], phone.online.way !== "proxy" ? t("Сейчас работает без прокси.")
+      : exit ? t`Сейчас работает через прокси: ${describeExit(exit)}.` : t("Сейчас работает через прокси."));
   }
   dom["proxy-parts"].hidden = dom["proxy-check"].hidden = !on;
   const known = proxy ?? spare_proxy;
   const same = known?.exit && dom["proxy-address"].value.trim() === known.address;
-  setText(dom["proxy-hint"], off && same ? `При последнем запуске: ${describeExit(known.exit)}.` : PROXY_HINT);
+  setText(dom["proxy-hint"], off && same ? t`При последнем запуске: ${describeExit(known.exit)}.` : PROXY_HINT);
   setText(dom["proxy-saves"], describeSaving(dom["proxy-saving"].checked));
-  setText(dom["proxy-go"], `${off ? "Запустить" : "Перезагрузить"} ${on ? "через прокси" : "без прокси"}`);
+  setText(dom["proxy-go"], `${off ? t("Запустить") : t("Перезагрузить")} ${on ? t("через прокси") : t("без прокси")}`);
   // For a phone that is on there is nothing to do until something is changed.
   dom["proxy-go"].hidden = !off && !draft;
   dom["proxy-word"].hidden = off || !draft;
@@ -2995,7 +3540,7 @@ async function patch(name, change) {
     if (phone) phone.settings = answer.settings;
     return true;
   } catch (error) {
-    notify("error", "Не удалось изменить", name, error.message);
+    notify("error", t("Не удалось изменить"), name, error.message);
     return false;
   } finally {
     refresh();
@@ -3063,20 +3608,20 @@ dom["proxy-check"].onclick = async () => {
   const name = selected;
   const proxy = dom["proxy-address"].value.trim();
   if (!proxy) {
-    complain(dom["proxy-address"], "Напишите адрес прокси");
+    complain(dom["proxy-address"], t("Напишите адрес прокси"));
     return;
   }
   dom["proxy-check"].disabled = true;
-  setText(dom["proxy-check"], "Проверяю…");
+  setText(dom["proxy-check"], t("Проверяю…"));
   try {
     const exit = await api("POST", "/v1/proxy/check", { json: { proxy } });
-    const changing = exit.changing ? ". Адрес меняется от соединения к соединению" : "";
-    notify("info", "Прокси работает", name, describeExit(exit) + changing);
+    const changing = exit.changing ? t(". Адрес меняется от соединения к соединению") : "";
+    notify("info", t("Прокси работает"), name, describeExit(exit) + changing);
   } catch (error) {
-    notify("error", "Прокси не прошёл проверку", name, error.message);
+    notify("error", t("Прокси не прошёл проверку"), name, error.message);
   } finally {
     dom["proxy-check"].disabled = false;
-    setText(dom["proxy-check"], "Проверить");
+    setText(dom["proxy-check"], t("Проверить"));
   }
 };
 
@@ -3089,7 +3634,7 @@ dom.turn.onclick = () => {
 
 function clearFile(input) {
   input.value = "";
-  if (input === dom.gpx) setText(dom["gpx-name"], "файл не выбран");
+  if (input === dom.gpx) setText(dom["gpx-name"], t("файл не выбран"));
 }
 
 function later(answer, name, now, whenStarted) {
@@ -3098,7 +3643,7 @@ function later(answer, name, now, whenStarted) {
 
 dom["gpx-pick"].onclick = () => dom.gpx.click();
 dom.gpx.onchange = () => {
-  setText(dom["gpx-name"], dom.gpx.files[0]?.name ?? "файл не выбран");
+  setText(dom["gpx-name"], dom.gpx.files[0]?.name ?? t("файл не выбран"));
   dom["gpx-name"].title = dom["gpx-name"].textContent;
 };
 dom.pace.oninput = () => dom.pace.setCustomValidity("");
@@ -3110,13 +3655,13 @@ dom.route.onsubmit = async (event) => {
     dom.gpx.click();
     return;
   }
-  const speed = decimal(dom.pace, "Скорость", 0.1, 1000);
+  const speed = decimal(dom.pace, t("Скорость"), 0.1, 1000);
   if (speed === null) return;
   const query = new URLSearchParams({ speed, repeat: dom.repeat.checked });
-  const answer = await act(name, "загружаю маршрут", "Маршрут не принят", () =>
+  const answer = await act(name, t("загружаю маршрут"), t("Маршрут не принят"), () =>
     api("PUT", phonePath(name, `/route?${query}`), { body: file }));
   const minutes = Math.max(1, Math.round((answer?.seconds ?? 0) / 60));
-  later(answer, name, `Маршрут начат, примерно на ${minutes} мин`, `Маршрут начнётся при запуске, примерно на ${minutes} мин`);
+  later(answer, name, t`Маршрут начат, примерно на ${minutes} мин`, t`Маршрут начнётся при запуске, примерно на ${minutes} мин`);
 };
 
 /* Set by the button: another phone may be shown by the time the file is chosen. */
@@ -3134,13 +3679,13 @@ dom.scene.onchange = async () => {
   // At once: the same file may be wanted for another phone meanwhile.
   clearFile(dom.scene);
   const query = new URLSearchParams({ name: file.name });
-  const answer = await act(name, "меняю картинку камеры", "Камера не приняла файл", () =>
+  const answer = await act(name, t("меняю картинку камеры"), t("Камера не приняла файл"), () =>
     api("PUT", phonePath(name, `/camera?${query}`), { body: file }));
-  later(answer, name, `Камера показывает ${file.name}`, `Камера покажет ${file.name} при запуске`);
+  later(answer, name, t`Камера показывает ${file.name}`, t`Камера покажет ${file.name} при запуске`);
 };
 dom.room.onclick = () => {
   const name = selected;
-  act(name, "возвращаю комнату", "Не удалось вернуть комнату", () => api("DELETE", phonePath(name, "/camera")));
+  act(name, t("возвращаю комнату"), t("Не удалось вернуть комнату"), () => api("DELETE", phonePath(name, "/camera")));
 };
 
 /** Each upload holds a connection until the app is installed, and the page needs some for itself. */
@@ -3149,7 +3694,7 @@ const INSTALLS_AT_ONCE = 2;
 async function installApps(names, files) {
   for (const file of files) {
     if (!/\.apk$/i.test(file.name)) {
-      notify("error", `${file.name}: это не APK, установка пропущена`);
+      notify("error", t`${file.name}: это не APK, установка пропущена`);
       continue;
     }
     const left = [...names];
@@ -3157,12 +3702,12 @@ async function installApps(names, files) {
       for (let name = left.shift(); name; name = left.shift()) {
         await jobs.get(name)?.gone; // the file before this one
         if (find(name)?.state !== "running" || jobs.has(name)) {
-          notify("warning", `${file.name} не установлен`, name, "Телефон выключен или занят.");
+          notify("warning", t`${file.name} не установлен`, name, t("Телефон выключен или занят."));
           continue;
         }
-        const answer = await act(name, `устанавливаю ${file.name}`, `Не удалось установить ${file.name}`, () =>
+        const answer = await act(name, t`устанавливаю ${file.name}`, t`Не удалось установить ${file.name}`, () =>
           api("POST", phonePath(name, "/install"), { body: file }), "install");
-        if (answer) notify("info", `Установлено, ${file.name}`, name);
+        if (answer) notify("info", t`Установлено, ${file.name}`, name);
       }
     };
     await Promise.all(Array.from({ length: INSTALLS_AT_ONCE }, installNext));
@@ -3189,7 +3734,7 @@ document.addEventListener("dragover", (event) => {
   event.preventDefault();
   const fits = canDrop(event);
   event.dataTransfer.dropEffect = fits ? "copy" : "none";
-  dom.stage.dataset.drop = `Отпустите, чтобы установить APK на ${selected}`;
+  dom.stage.dataset.drop = t`Отпустите, чтобы установить APK на ${selected}`;
   dom.stage.classList.toggle("drop", fits);
 });
 document.addEventListener("dragleave", (event) => {
@@ -3220,7 +3765,7 @@ dom.shot.onclick = async () => {
     // Swedish writes dates as 2026-12-25 07:30:00.
     download(blob, `${name}-${new Date().toLocaleString("sv").replace(/[ :]/g, "-")}.png`);
   } catch (error) {
-    notify("error", "Снимок не получился", name, error.message);
+    notify("error", t("Снимок не получился"), name, error.message);
   }
   takingShot = false;
   render();
@@ -3289,10 +3834,10 @@ function openLive() {
   closeLive();
   if (document.hidden) return;
   if (!painter) {
-    live.note = "Экран не показать: WebGL недоступен.";
+    live.note = t("Экран не показать: WebGL недоступен.");
     return;
   }
-  live.note = live.frame ? "" : "Подключаюсь к экрану…";
+  live.note = live.frame ? "" : t("Подключаюсь к экрану…");
   live.size = fitScreen();
   const address = new URL(phonePath(live.phone.name, `/live?size=${live.size}`), location.href);
   address.protocol = address.protocol === "https:" ? "wss:" : "ws:";
@@ -3309,14 +3854,14 @@ function openLive() {
     trouble = translate(JSON.parse(data).error ?? "");
     // The last words before the connection ends belong to the note below.
     setTimeout(() => {
-      if (live.socket === socket && trouble) notify("error", "Ошибка экрана", live.phone.name, trouble);
+      if (live.socket === socket && trouble) notify("error", t("Ошибка экрана"), live.phone.name, trouble);
     }, 500);
   };
   socket.onclose = () => {
     if (live.socket !== socket) return;
     closeLive();
     live.failures += 1;
-    live.note = `Связь с экраном прервалась, подключаюсь снова…${trouble && ` (${trouble})`}`;
+    live.note = t`Связь с экраном прервалась, подключаюсь снова…${trouble && ` (${trouble})`}`;
     dom.screen.classList.add("stale");
     live.retry = setTimeout(openLive, Math.min(5000, 500 * 2 ** live.failures));
     render();
@@ -3623,13 +4168,49 @@ for (const button of dom.keys.querySelectorAll("[data-key]")) {
     try {
       await api("POST", phonePath(name, "/input"), { json: message });
     } catch (error) {
-      notify("error", "Кнопка не сработала", name, error.message);
+      notify("error", t("Кнопка не сработала"), name, error.message);
     }
   };
 }
 
+/* ---------- Another language ---------- */
+
+/*
+ * The page starts anew in it and goes on where it was. Work of the server is
+ * told by its events again; only what this window still sends would be lost.
+ */
+dom.tongue.value = LANGUAGE;
+dom.tongue.onchange = () => {
+  const waiting = [...jobs].filter(([, job]) => job.startAfter).map(([name]) => name);
+  try {
+    localStorage.setItem("litedroid-language", dom.tongue.value);
+    sessionStorage.setItem("litedroid-place", JSON.stringify({ selected, section, pane, toStart: [...toStart, ...waiting] }));
+  } catch {
+    dom.tongue.value = LANGUAGE;
+    notify("error", t("Не удалось запомнить язык"));
+    return;
+  }
+  // In a browser the token came in the address, and it is needed once more.
+  if (!window.LITEDROID_TOKEN) history.replaceState(null, "", `${location.pathname}#token=${encodeURIComponent(token)}`);
+  location.reload();
+};
+const isSending = () => saving.size > 0 || [...jobs.values()].some((job) => !job.accepted);
+
+function returnToPlace() {
+  let place = null;
+  try {
+    place = JSON.parse(sessionStorage.getItem("litedroid-place"));
+    sessionStorage.removeItem("litedroid-place");
+  } catch { /* then it starts as usual */ }
+  if (!place) return;
+  ({ selected, section } = place);
+  showPane(place.pane);
+  for (const name of place.toStart) toStart.add(name);
+}
+
 /* ---------- Start ---------- */
 
+returnToPlace();
 dom.timezones.append(...Intl.supportedValuesOf("timeZone").map((zone) => option(zone, "")));
 clearFile(dom.gpx);
 takeToken();

@@ -50,7 +50,7 @@ def by_id(name):
 
 
 class Page:
-    def __init__(self, debug_port, port=PORT):
+    def __init__(self, debug_port, port=PORT, language="ru"):
         address = f"http://127.0.0.1:{debug_port}/json/new?about:blank"
         with urllib.request.urlopen(urllib.request.Request(address, method="PUT")) as answer:
             path = json.load(answer)["webSocketDebuggerUrl"].split(str(debug_port), 1)[1]
@@ -59,6 +59,8 @@ class Page:
         self.do("Emulation.setDeviceMetricsOverride", width=1100, height=860, deviceScaleFactor=1, mobile=False)
         # As in the window, the token is in no address.
         self.do("Page.addScriptToEvaluateOnNewDocument", source=f"window.LITEDROID_TOKEN = {json.dumps(TOKEN)};")
+        if language:  # the checks read the words, whatever language Windows speaks
+            self.do("Page.addScriptToEvaluateOnNewDocument", source=f"try {{ localStorage['litedroid-language'] = '{language}'; }} catch {{ }}")
         self.do("Page.navigate", url=f"http://127.0.0.1:{port}/")
 
     def do(self, method, **params):

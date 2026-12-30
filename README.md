@@ -19,7 +19,7 @@ a window, a command line and a local HTTP API. No Android Studio, no ads, no bac
 </div>
 
 > [!NOTE]
-> Version 0.1 is early. The window is in Russian only for now; the command line, the API and the documentation are in English.
+> Version 0.1 is early. The window speaks English, Ukrainian and Russian; the command line, the API and the documentation are in English.
 
 ## Why Litedroid
 
@@ -79,6 +79,8 @@ Litedroid looks for the SDK in `ANDROID_HOME`, then in `%LOCALAPPDATA%\Android\S
 ```powershell
 .\litedroid engine install
 ```
+
+The window follows the language of Windows. Choose another one at the top left: English, Українська or Русский.
 
 ## Command line
 

@@ -5,7 +5,7 @@ usage: look.py [folder for pictures]      go through every screen, save pictures
        look.py serve [port]               only the made-up server, to click through the page in a browser
 
 What counts as trouble: text that is cut off or hard to read, controls without a name or outside
-of the window, errors of the script. Whether the page does what it says is checked by page.py.
+of the window, errors of the script, words without a translation. Whether the page does what it says is checked by page.py.
 """
 import base64
 import hashlib
@@ -23,6 +23,8 @@ from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+
+import words
 
 HTML = Path(__file__).parents[2] / "crates" / "litedroid-ui" / "page" / "index.html"
 TOKEN = "made-up"
@@ -353,6 +355,12 @@ for (const e of all) {
   const style = getComputedStyle(e), box = e.getBoundingClientRect();
   if (box.width < 12) continue; // only a dot is seen, the words are in the hint
   const words = [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
+  if (e.matches("#tongue")) {
+    // A closed list does not tell that its text does not fit.
+    pen.font = `${style.fontSize} ${style.fontFamily}`;
+    const wide = Math.max(...[...e.options].map((o) => pen.measureText(o.text).width));
+    if (wide > e.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)) found.push("cut off: " + say(e));
+  }
   if (words && e.scrollWidth > e.clientWidth + 1 && style.overflowX !== "visible" && style.textOverflow !== "ellipsis" && !e.matches("pre, textarea"))
     found.push("cut off: " + say(e));
   if (style.textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth + 1 && !e.closest("[title]")?.title) found.push("shortened without a hint: " + say(e));
@@ -416,13 +424,24 @@ SCENES = [
     ("adapters", [CLOSE, "hostAsked = Infinity; Object.assign(host, { adapters: 8, adapters_error: 'Windows was not allowed to add or remove adapters' }); render(); hostAsked = Date.now() + 2000"]),
     ("offer", [CLOSE, "offered = false; Object.assign(host, { adapters_offer: true }); void offerAdapters()"]),
     ("wrong", [CLOSE, "hostAsked = Infinity; Object.assign(host, { adapters: 0, adapters_error: null }); selected = null; section = 'overview'; render(); hostAsked = Date.now() + 2000"]),
-    ("notices", [CLOSE, "notify('error', 'Не удалось запустить', 'old', 'Мало ресурсов, запустить невозможно: нужно 3,9 ГБ памяти, доступно 1,5 ГБ.');"
-                        "notify('info', 'Запущено', 'shop-1'); notify('warning', 'Обратите внимание', 'pixel8', 'Android загружен заново.')"]),
+    ("notices", [CLOSE, "notify('error', t('Не удалось запустить'), 'old', translate('not enough resources: 3972 MB of memory needed, 1510 MB free'));"
+                        "notify('info', t('Запущено'), 'shop-1'); notify('warning', t('Обратите внимание'), 'pixel8', translate('the phone moved to port 5558, the old one is taken'))"]),
 ]
 
 
+# Russian letters that people would see or hear in another language.
+RUSSIAN = """(() => { const words = /[а-яё]/i, found = [];
+for (const e of document.querySelectorAll("body *")) {
+  if (e.closest("script, [translate=no]")) continue;
+  const texts = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data);
+  for (const name of ["title", "placeholder", "aria-label", "data-drop"]) texts.push(e.getAttribute(name) ?? "");
+  found.push(...texts.filter((text) => words.test(text)).map((text) => "left in Russian: " + text.trim().slice(0, 60)));
+}
+return found; })()"""
+
+
 @contextmanager
-def opened(size, phones):
+def opened(size, phones, language="ru"):
     """The page in an invisible browser of its own, with these phones."""
     from page import Page, debug_port, EDGE
     port, (width, height) = serve(phones), SIZES[size]
@@ -431,9 +450,11 @@ def opened(size, phones):
                                  "--no-first-run", "--disable-extensions", "about:blank"],
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
-            page = Page(debug_port(Path(profile)), port)
+            page = Page(debug_port(Path(profile)), port, None)
             page.do("Emulation.setDeviceMetricsOverride", width=width, height=height, deviceScaleFactor=1, mobile=False)
             page.do("Page.addScriptToEvaluateOnNewDocument", source=CATCH)
+            page.wait("location.protocol === 'http:'")
+            page.js(f"localStorage.setItem('litedroid-language', '{language}')")
             page.do("Page.reload")
             page.wait("document.readyState === 'complete' && typeof loaded !== 'undefined' && loaded")
             yield page
@@ -441,16 +462,53 @@ def opened(size, phones):
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(edge.pid)], capture_output=True)
 
 
-def look(size, phones, scenes, folder, failures):
-    with opened(size, phones) as page:
+def look(size, phones, scenes, folder, language, failures):
+    label = size if language == "ru" else f"{language}-{size}"
+    with opened(size, phones, language) as page:
         time.sleep(2)
         for name, steps in scenes:
             for step in steps:
                 page.js(f"void ({step})" if ";" not in step else step)
             time.sleep(0.9)
-            (folder / f"{size}-{name}.png").write_bytes(page.look())
-            for trouble in page.js(TROUBLE):
-                failures.append(f"{size} {name}: {trouble}")
+            (folder / f"{label}-{name}.png").write_bytes(page.look())
+            for trouble in page.js(TROUBLE) + (page.js(RUSSIAN) if language == "en" else []):
+                failures.append(f"{label} {name}: {trouble}")
+
+
+def switch(failures):
+    """Another language starts the page anew, and nothing may be lost by that."""
+    def check(what, code, wanted, seconds=8):
+        if not page.wait(f"({code}) === {json.dumps(wanted)}", seconds):
+            failures.append(f"switch: {what}: {page.js(code)!r} instead of {wanted!r}")
+
+    def choose(language):
+        page.js(f"dom.tongue.value = '{language}'; dom.tongue.onchange()")
+        page.wait(f"document.documentElement.lang === '{language}' && typeof loaded !== 'undefined' && loaded")
+
+    with opened("usual", some_phones()) as page:
+        page.js(f"void ({row('shop-1')})")
+        page.js(click("tab-net"))
+        choose("uk")
+        check("the open phone", "selected + pane + document.getElementById('tab-net').textContent", "shop-1netМережа")
+        check("numbers", "plural(5, 'a', 'b', 'c') + gigabytes(1536)", "c1,5 ГБ")
+        page.js(click("new"))
+        check("a phone can be made", "creator.open && !document.getElementById('create-go').disabled", True)
+        page.js("document.getElementById('new-name').value = 'later'; document.getElementById('new-name').dispatchEvent(new Event('input')); document.getElementById('new-start').checked = true")
+        page.js(click("create-go"))
+        check("the phone is being made", "Boolean(find('later')?.busy) && !dom.tongue.disabled", True)
+        choose("en")
+        check("words", "document.getElementById('overview-title').textContent + dom.tongue.value", "Phonesen")
+        check("numbers in English", "[1, 2].map((n) => plural(n, 'a', 'b', 'c')).join('') + gigabytes(1536)", "ab1.5 GB")
+        check("it starts when it is ready", "find('later')?.state", "running", 12)
+        page.js("jobs.set('old', { text: 'x', direct: true }); render()")
+        check("not while a file is being sent", "dom.tongue.disabled", True)
+        for kept, system, wanted in (("null", "uk-UA", "uk"), ("null", "de-DE", "en"), ("'ru'", "en-US", "ru"), ("'xx'", "ru-RU", "ru")):
+            page.js(f"{{ const kept = {kept}; kept ? localStorage.setItem('litedroid-language', kept) : localStorage.removeItem('litedroid-language') }}")
+            added = page.do("Page.addScriptToEvaluateOnNewDocument", source=f"Object.defineProperty(navigator, 'language', {{ get: () => '{system}' }})")
+            page.do("Page.reload")
+            page.wait(f"navigator.language === '{system}' && typeof loaded !== 'undefined' && loaded")
+            check(f"kept {kept}, Windows in {system}", "LANGUAGE", wanted)
+            page.do("Page.removeScriptToEvaluateOnNewDocument", identifier=added["identifier"])
 
 
 def use(failures):
@@ -642,7 +700,7 @@ def main():
         Path(data, "api-token").write_text(TOKEN)
         os.environ["LITEDROID_DATA"], sys.argv = data, ["look.py", "made-up", "0"]
         import page  # noqa: F401
-    failures = []
+    failures = words.check(HTML.read_text(encoding="utf-8"))
 
     def whole(work, *given):
         """A thread that ends early must not look like one that found nothing."""
@@ -651,14 +709,15 @@ def main():
         except (Exception, SystemExit) as error:
             failures.append(f"{work.__name__} ended early: {error!r}")
 
-    looks = [(look, size, some_phones(), SCENES, folder) for size in SIZES]
-    works = [threading.Thread(target=whole, args=work) for work in (*looks, (look, "usual", [], [("empty", [])], folder), (use,))]
+    looks = [(look, size, some_phones(), SCENES, folder, "ru") for size in SIZES]
+    looks += [(look, size, some_phones(), SCENES, folder, language) for size in ("usual", "least") for language in ("en", "uk")]
+    works = [threading.Thread(target=whole, args=work) for work in (*looks, (look, "usual", [], [("empty", [])], folder, "ru"), (use,), (switch,))]
     for work in works:
         work.start()
     for work in works:
         work.join()
     print(f"pictures: {folder}")
-    wanted = len(SIZES) * len(SCENES) + 1
+    wanted = len(looks) * len(SCENES) + 1
     taken = len(list(folder.glob("*.png")))
     if taken < wanted:
         failures.append(f"only {taken} pictures of {wanted}")
